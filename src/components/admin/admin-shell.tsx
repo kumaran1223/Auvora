@@ -5,37 +5,22 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 
-export function AdminShell({
-  children,
-  email,
+const NAVIGATION = [
+  { name: "Overview", href: "/admin", future: false },
+  { name: "Users", href: "/admin/users", future: false },
+  { name: "Decisions", href: "/admin/decisions", future: false },
+];
+
+function NavLinks({
+  pathname,
+  onNavigate,
 }: {
-  children: React.ReactNode;
-  email?: string;
+  pathname: string;
+  onNavigate: () => void;
 }) {
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const pathname = usePathname();
-  const router = useRouter();
-
-  const navigation = [
-    { name: "Overview", href: "/admin", future: false },
-    { name: "Users", href: "/admin/users", future: false },
-    { name: "Decisions", href: "/admin/decisions", future: false },
-  ];
-
-  const handleLogout = async () => {
-    try {
-      const supabase = createClient();
-      await supabase.auth.signOut();
-      router.push("/login");
-      router.refresh();
-    } catch {
-      router.push("/login");
-    }
-  };
-
-  const NavLinks = () => (
+  return (
     <ul className="space-y-1">
-      {navigation.map((item) => {
+      {NAVIGATION.map((item) => {
         const isActive = pathname === item.href;
         return (
           <li key={item.name}>
@@ -52,7 +37,7 @@ export function AdminShell({
                     ? "bg-zinc-800 text-zinc-100"
                     : "text-zinc-400 hover:bg-zinc-800/50 hover:text-zinc-100"
                 }`}
-                onClick={() => setIsMobileMenuOpen(false)}
+                onClick={onNavigate}
               >
                 {item.name}
               </Link>
@@ -62,6 +47,29 @@ export function AdminShell({
       })}
     </ul>
   );
+}
+
+export function AdminShell({
+  children,
+  email,
+}: {
+  children: React.ReactNode;
+  email?: string;
+}) {
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const pathname = usePathname();
+  const router = useRouter();
+
+  const handleLogout = async () => {
+    try {
+      const supabase = createClient();
+      await supabase.auth.signOut();
+      router.push("/login");
+      router.refresh();
+    } catch {
+      router.push("/login");
+    }
+  };
 
   return (
     <div className="flex min-h-screen w-full flex-col lg:flex-row bg-zinc-950 text-zinc-50 font-sans">
@@ -91,7 +99,7 @@ export function AdminShell({
       {/* Mobile Menu */}
       {isMobileMenuOpen && (
         <div className="lg:hidden px-2 pt-2 pb-4 space-y-1 sm:px-3 border-b border-zinc-800 bg-zinc-950">
-          <NavLinks />
+          <NavLinks pathname={pathname || ""} onNavigate={() => setIsMobileMenuOpen(false)} />
           <div className="pt-4 mt-4 border-t border-zinc-800">
             {email && <div className="px-3 py-2 text-xs text-zinc-500 truncate">{email}</div>}
             <Link
@@ -118,7 +126,7 @@ export function AdminShell({
             <span className="text-sm text-zinc-400">Admin Console</span>
           </Link>
           <nav className="flex-1 px-3 space-y-1">
-            <NavLinks />
+            <NavLinks pathname={pathname || ""} onNavigate={() => setIsMobileMenuOpen(false)} />
           </nav>
         </div>
         <div className="flex-shrink-0 flex flex-col p-4 border-t border-zinc-800 space-y-3">
