@@ -20,10 +20,6 @@ export function AdminShell({
     { name: "Overview", href: "/admin", future: false },
     { name: "Users", href: "/admin/users", future: false },
     { name: "Decisions", href: "/admin/decisions", future: false },
-    { name: "Billing", href: "/admin/billing", future: true },
-    { name: "Analytics", href: "/admin/analytics", future: true },
-    { name: "Health", href: "/admin/health", future: true },
-    { name: "Feedback", href: "/admin/feedback", future: true },
   ];
 
   const handleLogout = async () => {
@@ -71,10 +67,10 @@ export function AdminShell({
     <div className="flex min-h-screen w-full flex-col lg:flex-row bg-zinc-950 text-zinc-50 font-sans">
       {/* Mobile Header */}
       <div className="lg:hidden flex items-center justify-between px-4 py-3 border-b border-zinc-800 bg-zinc-950">
-        <div className="flex flex-col">
+        <Link href="/" className="flex flex-col hover:opacity-80 transition-opacity">
           <span className="text-sm font-bold tracking-tight">Auvora</span>
           <span className="text-xs text-zinc-400">Admin Console</span>
-        </div>
+        </Link>
         <button
           type="button"
           className="p-2 -mr-2 text-zinc-400 hover:text-zinc-100"
@@ -117,10 +113,10 @@ export function AdminShell({
       {/* Desktop Sidebar */}
       <div className="hidden lg:flex lg:w-64 lg:flex-col lg:fixed lg:inset-y-0 border-r border-zinc-800 bg-zinc-950">
         <div className="flex flex-col flex-grow pt-5 pb-4 overflow-y-auto">
-          <div className="flex items-center flex-shrink-0 px-6 mb-8 flex-col items-start">
+          <Link href="/" className="flex items-center flex-shrink-0 px-6 mb-8 flex-col items-start hover:opacity-80 transition-opacity">
             <span className="text-lg font-bold tracking-tight text-zinc-100">Auvora</span>
             <span className="text-sm text-zinc-400">Admin Console</span>
-          </div>
+          </Link>
           <nav className="flex-1 px-3 space-y-1">
             <NavLinks />
           </nav>
