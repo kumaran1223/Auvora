@@ -437,6 +437,7 @@ Please audit prediction alignment for the following decision:
 
   const maxAttempts = 3;
   let lastError: unknown = null;
+  const FALLBACK_MODEL = "gemini-3.5-flash-lite";
   const jsonSchema = zodToJsonSchemaCustom(AuvoraReplaySchema);
 
   await reserveProviderRequest();
@@ -479,6 +480,42 @@ Please audit prediction alignment for the following decision:
       }
 
       break;
+    }
+  }
+
+  const needsFallback = isTransientGeminiError(lastError) || isDailyQuotaExhaustionError(lastError);
+
+  if (needsFallback) {
+    try {
+      console.warn("Attempting fallback model:", FALLBACK_MODEL);
+
+      const fallbackResponse = await ai.models.generateContent({
+        model: FALLBACK_MODEL,
+        contents: userPrompt,
+        config: {
+          systemInstruction: AUVORA_REPLAY_SYSTEM_PROMPT,
+          responseMimeType: "application/json",
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          responseSchema: jsonSchema as any,
+        },
+      });
+
+      const fallbackContent = fallbackResponse.text;
+      if (!fallbackContent || fallbackContent.trim() === "") {
+        throw new Error("AI returned empty replay response content.");
+      }
+
+      const fallbackParsedJson = JSON.parse(fallbackContent);
+      const fallbackReplay = AuvoraReplaySchema.parse(fallbackParsedJson);
+
+      console.warn("Fallback model succeeded.");
+      return fallbackReplay;
+    } catch (fallbackErr: unknown) {
+      if (fallbackErr instanceof GlobalProviderQuotaExhaustedError || fallbackErr instanceof GlobalProviderGuardError) {
+        throw fallbackErr;
+      }
+      console.error("Fallback model failed.");
+      lastError = fallbackErr;
     }
   }
 
