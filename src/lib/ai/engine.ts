@@ -57,7 +57,7 @@ function getAdminSupabaseClient() {
 async function reserveProviderRequest(provider: string = "gemini"): Promise<void> {
   const limitStr = process.env["AUVORA_GEMINI_DAILY_REQUEST_LIMIT"];
   const limit = limitStr ? parseInt(limitStr, 10) : 500;
-  
+
   if (isNaN(limit) || limit <= 0) {
     throw new GlobalProviderGuardError("Invalid AUVORA_GEMINI_DAILY_REQUEST_LIMIT configuration.");
   }
@@ -298,7 +298,7 @@ DECISION METADATA & CONTEXT:
 
       const t_validation_start = performance.now();
       const content = response.text;
-      
+
       console.log(`[DEBUG AI RESPONSE] Model: ${model} (Primary)`);
       console.log(`[DEBUG AI RESPONSE] Length: ${content?.length ?? 0}`);
       try { if (content) console.log(`[DEBUG AI RESPONSE] Keys:`, Object.keys(JSON.parse(content))); } catch (e) { console.log(`[DEBUG AI RESPONSE] Invalid JSON:`, String(e)); }
@@ -365,7 +365,7 @@ DECISION METADATA & CONTEXT:
 
       const t_fb_validation_start = performance.now();
       const fallbackContent = fallbackResponse.text;
-      
+
       console.log(`[DEBUG AI RESPONSE] Model: ${FALLBACK_MODEL} (Fallback)`);
       console.log(`[DEBUG AI RESPONSE] Length: ${fallbackContent?.length ?? 0}`);
       try { if (fallbackContent) console.log(`[DEBUG AI RESPONSE] Keys:`, Object.keys(JSON.parse(fallbackContent))); } catch (e) { console.log(`[DEBUG AI RESPONSE] Invalid JSON:`, String(e)); }
@@ -435,39 +435,61 @@ Please audit prediction alignment for the following decision:
 - Recorded Date: ${context.recorded_outcome.recorded_at}
 `;
 
-  try {
-    const jsonSchema = zodToJsonSchemaCustom(AuvoraReplaySchema);
+  const maxAttempts = 3;
+  let lastError: unknown = null;
+  const jsonSchema = zodToJsonSchemaCustom(AuvoraReplaySchema);
 
-    await reserveProviderRequest();
-    const response = await ai.models.generateContent({
-      model,
-      contents: userPrompt,
-      config: {
-        systemInstruction: AUVORA_REPLAY_SYSTEM_PROMPT,
-        responseMimeType: "application/json",
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        responseSchema: jsonSchema as any,
-      },
-    });
+  await reserveProviderRequest();
 
-    const content = response.text;
-    if (!content || content.trim() === "") {
-      throw new Error("AI returned empty replay response content.");
+  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+    try {
+      const response = await ai.models.generateContent({
+        model,
+        contents: userPrompt,
+        config: {
+          systemInstruction: AUVORA_REPLAY_SYSTEM_PROMPT,
+          responseMimeType: "application/json",
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          responseSchema: jsonSchema as any,
+        },
+      });
+
+      const content = response.text;
+      if (!content || content.trim() === "") {
+        throw new Error("AI returned empty replay response content.");
+      }
+
+      const parsedJson = JSON.parse(content);
+      const replay = AuvoraReplaySchema.parse(parsedJson);
+
+      return replay;
+    } catch (err: unknown) {
+      if (err instanceof GlobalProviderQuotaExhaustedError || err instanceof GlobalProviderGuardError) {
+        throw err;
+      }
+
+      lastError = err;
+
+      const isTransient = isTransientGeminiError(err);
+      if (isTransient && attempt < maxAttempts) {
+        const baseDelay = attempt === 1 ? 2000 : 5000;
+        const jitter = Math.floor(Math.random() * (attempt === 1 ? 500 : 1000));
+        await sleep(baseDelay + jitter);
+        continue;
+      }
+
+      break;
     }
-
-    const parsedJson = JSON.parse(content);
-    const replay = AuvoraReplaySchema.parse(parsedJson);
-
-    return replay;
-  } catch (err: unknown) {
-    if (err instanceof GlobalProviderQuotaExhaustedError || err instanceof GlobalProviderGuardError) {
-      throw err;
-    }
-    if (err instanceof Error) {
-      throw new Error(`AI Replay Execution Failed: ${err.message}`);
-    }
-    throw new Error("AI Replay Execution Failed with an unknown error.");
   }
+
+  if (isTransientGeminiError(lastError) || isDailyQuotaExhaustionError(lastError)) {
+    throw new GlobalProviderQuotaExhaustedError();
+  }
+
+  if (lastError instanceof Error) {
+    throw new Error(`AI Replay Execution Failed: ${lastError.message}`);
+  }
+  throw new Error("AI Replay Execution Failed with an unknown error.");
 }
 
 export async function runAuvoraPatternAnalysis(
