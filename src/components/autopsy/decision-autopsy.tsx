@@ -53,11 +53,11 @@ export function DecisionAutopsy({
     if (replay) {
       setIsConfirmOpen(true);
     } else {
-      executeReplay();
+      executeReplay(false);
     }
   };
 
-  const executeReplay = async () => {
+  const executeReplay = async (force: boolean = false) => {
     setIsConfirmOpen(false);
     setIsLoading(true);
     setErrorInfo(null);
@@ -66,6 +66,7 @@ export function DecisionAutopsy({
       const res = await fetch(`/api/decisions/${decisionId}/replay`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ force }),
       });
 
       const data = await res.json();
@@ -105,7 +106,7 @@ export function DecisionAutopsy({
         <ReplayAgainDialog
           isOpen={isConfirmOpen}
           isLoading={isLoading}
-          onConfirm={executeReplay}
+          onConfirm={() => executeReplay(true)}
           onCancel={() => setIsConfirmOpen(false)}
         />
 

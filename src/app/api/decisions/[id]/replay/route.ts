@@ -15,7 +15,7 @@ import { checkAiRateLimit } from "@/lib/security/rate-limit";
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export async function POST(
-  _request: Request,
+  request: Request,
   context: { params: Promise<{ id: string }> }
 ) {
   const { id: decisionId } = await context.params;
@@ -45,6 +45,15 @@ export async function POST(
       );
     }
     userId = user.id;
+
+    // Parse explicit re-run flag
+    let force = false;
+    try {
+      const body = await request.json();
+      force = body.force === true;
+    } catch {
+      // Ignore body parsing errors if empty
+    }
 
     // 4. Load decision & verify ownership
     const decision = await getDecisionById(decisionId);
@@ -97,7 +106,7 @@ export async function POST(
 
     // 8.3 Check for existing valid replay to prevent duplicate AI generations and quota exhaustion
     const existingReplay = await getDecisionReplay(decisionId);
-    if (existingReplay && existingReplay.outcome_recorded_at === outcomeRecordedAt) {
+    if (!force && existingReplay && existingReplay.outcome_recorded_at === outcomeRecordedAt) {
       return NextResponse.json(
         {
           success: true,
