@@ -32,7 +32,7 @@ export async function GET(
     if (!report) return NextResponse.json({ error: "Failed to parse report data." }, { status: 500 });
 
     const pdfBuffer = await generatePdf(decision, report);
-    return new NextResponse(pdfBuffer as unknown as BodyInit, {
+    return new Response(new Uint8Array(pdfBuffer), {
       status: 200,
       headers: {
         "Content-Type": "application/pdf",
