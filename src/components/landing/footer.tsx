@@ -30,6 +30,9 @@ export function Footer({ isAuthenticated }: { isAuthenticated?: boolean }) {
               Sign in
             </Link>
           )}
+          <Link href="/about" className="hover:text-white transition">
+            About
+          </Link>
           <Link href="/terms" className="hover:text-white transition">
             Terms
           </Link>
@@ -45,8 +48,13 @@ export function Footer({ isAuthenticated }: { isAuthenticated?: boolean }) {
         </div>
       </div>
 
-      <div className="mx-auto max-w-[1400px] px-4 md:px-8 pt-8 text-xs text-zinc-600">
-        &copy; {new Date().getFullYear()} Auvora AI. All rights reserved.
+      <div className="mx-auto flex max-w-[1400px] flex-col gap-4 px-4 md:flex-row md:items-center md:justify-between md:px-8 pt-8 text-xs text-zinc-600">
+        <div>
+          &copy; {new Date().getFullYear()} Auvora. All rights reserved.
+        </div>
+        <div>
+          Created and developed by Krish
+        </div>
       </div>
     </footer>
   );
