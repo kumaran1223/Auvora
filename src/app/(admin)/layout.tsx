@@ -19,6 +19,11 @@ export default async function AdminLayout({
   const supabase = await createClient();
   const { data } = await supabase.auth.getUser();
 
+  console.log(`[ADMIN_TRACE]
+user_id=${data?.user?.id}
+is_admin=true
+timestamp=${new Date().toISOString()}`);
+
   return (
     <AdminShell email={data?.user?.email}>
       {children}

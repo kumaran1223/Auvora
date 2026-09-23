@@ -68,19 +68,23 @@ usage_remaining=${usage.remainingCount}`);
   const needingReview = allDecisions.filter((d) => d.status === "draft").length;
 
   return (
-    <main className="min-h-screen bg-zinc-950 text-zinc-100 p-6 md:p-12">
+    <main 
+      className="min-h-screen bg-zinc-950 text-zinc-100 p-6 md:p-12"
+      data-diagnostic-render-time={Date.now()}
+      data-diagnostic-plan={usage.planName}
+    >
       <div className="mx-auto max-w-7xl space-y-8 animate-fade-in-up">
         {/* Header */}
-        <header className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-zinc-800 pb-6">
-          <div className="space-y-1">
+        <header className="flex items-start justify-between border-b border-zinc-800 pb-6 sm:items-center">
+          <div className="space-y-1 pr-4">
             <Link href="/" className="inline-block hover:opacity-80 transition-opacity">
-              <h1 className="text-3xl font-bold tracking-tight text-white">Auvora</h1>
+              <h1 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">Auvora</h1>
             </Link>
-            <p className="text-sm font-medium text-zinc-400">
+            <p className="text-xs font-medium text-zinc-400 sm:text-sm">
               Think it through. Before reality does.
             </p>
           </div>
-          <div className="flex items-center">
+          <div className="flex shrink-0 items-center">
             <ProfileDropdown email={user.email} isAdmin={isUserAdmin} />
           </div>
         </header>

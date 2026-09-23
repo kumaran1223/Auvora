@@ -43,7 +43,7 @@ export async function POST(request: Request) {
     // Check if user already has an active or created subscription
     const { data: existingSub } = await supabase
       .from("subscriptions")
-      .select("id, status, plan, razorpay_subscription_id")
+      .select("id, status, plan, razorpay_subscription_id, razorpay_plan_id")
       .eq("user_id", user.id)
       .in("status", ["active", "authenticated", "created"])
       .order("created_at", { ascending: false })
@@ -60,8 +60,12 @@ export async function POST(request: Request) {
         );
       }
 
-      // If existing subscription is in 'created' state for the same requested plan, reuse it
-      if (existingSub.status === "created" && existingSub.plan === plan) {
+      // If existing subscription is in 'created' state for the same requested plan AND matches the current Razorpay plan ID, reuse it
+      if (
+        existingSub.status === "created" &&
+        existingSub.plan === plan &&
+        existingSub.razorpay_plan_id === razorpayPlanId
+      ) {
         return NextResponse.json(
           {
             success: true,

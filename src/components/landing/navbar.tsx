@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { createClient } from "@/lib/supabase/client";
 import { ProfileDropdown } from "@/components/auth/profile-dropdown";
 
 interface NavbarProps {
@@ -12,6 +14,18 @@ interface NavbarProps {
 
 export function Navbar({ isAuthenticated, email, isAdmin }: NavbarProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const router = useRouter();
+
+  const handleLogout = async () => {
+    try {
+      const supabase = createClient();
+      await supabase.auth.signOut();
+      router.push("/login");
+      router.refresh();
+    } catch {
+      router.push("/login");
+    }
+  };
 
   const ctaLink = isAuthenticated ? "/decisions/new" : "/signup";
 
@@ -101,13 +115,24 @@ export function Navbar({ isAuthenticated, email, isAdmin }: NavbarProps) {
 
           <div className="pt-3 border-t border-zinc-850 flex flex-col gap-2">
             {isAuthenticated ? (
-              <Link
-                href="/dashboard"
-                onClick={() => setMobileMenuOpen(false)}
-                className="block text-center rounded-md border border-zinc-700 bg-zinc-900 py-2 text-zinc-200"
-              >
-                Dashboard
-              </Link>
+              <>
+                <Link
+                  href="/dashboard"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="block text-center rounded-md border border-zinc-700 bg-zinc-900 py-2 text-zinc-200"
+                >
+                  Dashboard
+                </Link>
+                <button
+                  onClick={() => {
+                    setMobileMenuOpen(false);
+                    handleLogout();
+                  }}
+                  className="block w-full text-center rounded-md border border-zinc-700 bg-zinc-900 py-2 text-zinc-200 transition hover:bg-zinc-800"
+                >
+                  Sign out
+                </button>
+              </>
             ) : (
               <Link
                 href="/login"
