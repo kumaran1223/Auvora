@@ -436,6 +436,8 @@ Please audit prediction alignment for the following decision:
 `;
 
   try {
+    const jsonSchema = zodToJsonSchemaCustom(AuvoraReplaySchema);
+
     await reserveProviderRequest();
     const response = await ai.models.generateContent({
       model,
@@ -443,6 +445,8 @@ Please audit prediction alignment for the following decision:
       config: {
         systemInstruction: AUVORA_REPLAY_SYSTEM_PROMPT,
         responseMimeType: "application/json",
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        responseSchema: jsonSchema as any,
       },
     });
 
