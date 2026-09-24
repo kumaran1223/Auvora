@@ -83,12 +83,6 @@ export function RazorpayCheckoutButton({
         return;
       }
 
-      if (data.upgraded) {
-        setSuccessMsg(data.message || "Plan upgraded successfully!");
-        router.refresh();
-        return;
-      }
-
       const { subscriptionId, keyId } = data;
 
       if (!keyId) {

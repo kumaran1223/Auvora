@@ -104,6 +104,36 @@ export async function POST(request: Request) {
       );
     }
 
+    // Explicitly sync profile plan
+    await adminClient
+      .from("profiles")
+      .update({ plan: subRecord.plan })
+      .eq("id", user.id);
+
+    // Cancel old subscriptions safely
+    const { data: oldSubs } = await adminClient
+      .from("subscriptions")
+      .select("id, razorpay_subscription_id")
+      .eq("user_id", user.id)
+      .in("status", ["active", "authenticated"])
+      .neq("id", subRecord.id);
+
+    if (oldSubs && oldSubs.length > 0) {
+      for (const oldSub of oldSubs) {
+        try {
+          if (razorpay && oldSub.razorpay_subscription_id) {
+            await razorpay.subscriptions.cancel(oldSub.razorpay_subscription_id, 0);
+          }
+          await adminClient
+            .from("subscriptions")
+            .update({ status: "cancelled", cancelled_at: new Date().toISOString() })
+            .eq("id", oldSub.id);
+        } catch (cancelErr) {
+          console.error(`Failed to cancel old subscription ${oldSub.id} after upgrade:`, cancelErr);
+        }
+      }
+    }
+
     return NextResponse.json(
       {
         success: true,

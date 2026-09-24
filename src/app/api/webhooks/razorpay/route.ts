@@ -68,7 +68,7 @@ export async function POST(request: Request) {
       // Safe unknown subscription lookup
       const { data: existingSub } = await supabase
         .from("subscriptions")
-        .select("id, updated_at, last_webhook_created_at, status, razorpay_plan_id, plan")
+        .select("id, user_id, updated_at, last_webhook_created_at, status, razorpay_plan_id, plan")
         .eq("razorpay_subscription_id", razorpaySubId)
         .maybeSingle();
 
