@@ -20,6 +20,7 @@ export type ExtendedRazorpay = Omit<Razorpay, "subscriptions"> & {
     }): Promise<RazorpaySubscriptionResponse>;
     fetch(subscriptionId: string): Promise<RazorpaySubscriptionResponse>;
     cancel(subscriptionId: string, cancelAtCycleEnd: number): Promise<RazorpaySubscriptionResponse>;
+    update(subscriptionId: string, options: { plan_id: string; schedule_change_at: "now" | "cycle_end" }): Promise<RazorpaySubscriptionResponse>;
   };
 };
 

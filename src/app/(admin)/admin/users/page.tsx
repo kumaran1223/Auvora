@@ -1,6 +1,7 @@
 export const dynamic = "force-dynamic";
 
 import Link from "next/link";
+import { UserStatusButton } from "@/components/admin/user-status-button";
 import { getAdminSupabaseClient } from "@/lib/supabase/admin";
 
 export default async function AdminUsersPage({
@@ -28,7 +29,7 @@ export default async function AdminUsersPage({
   // Execute aggregate queries and paginated list concurrently
   let listQuery = adminClient
     .from("profiles")
-    .select("id, email, full_name, company_name, industry, company_size, plan, created_at", { count: "exact" });
+    .select("id, email, full_name, company_name, industry, company_size, plan, created_at, account_status", { count: "exact" });
 
   if (search) {
     listQuery = listQuery.or(`email.ilike.%${search}%,full_name.ilike.%${search}%,company_name.ilike.%${search}%`);
@@ -167,18 +168,20 @@ export default async function AdminUsersPage({
                 <th scope="col" className="px-6 py-4 font-medium">Size</th>
                 <th scope="col" className="px-6 py-4 font-medium">Plan</th>
                 <th scope="col" className="px-6 py-4 font-medium">Joined</th>
+                <th scope="col" className="px-6 py-4 font-medium">Status</th>
+                <th scope="col" className="px-6 py-4 font-medium text-right">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-zinc-800/60">
               {listFailed ? (
                 <tr>
-                  <td colSpan={7} className="px-6 py-12 text-center text-zinc-500">
+                  <td colSpan={9} className="px-6 py-12 text-center text-zinc-500">
                     Could not load users.
                   </td>
                 </tr>
               ) : users.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="px-6 py-12 text-center text-zinc-500">
+                  <td colSpan={9} className="px-6 py-12 text-center text-zinc-500">
                     No users found.
                   </td>
                 </tr>
@@ -211,6 +214,16 @@ export default async function AdminUsersPage({
                         month: 'short',
                         day: 'numeric'
                       })}
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap">
+                      {user.account_status === 'blocked' ? (
+                        <span className="inline-flex items-center rounded-full border border-red-500/30 bg-red-500/10 px-2 py-0.5 text-xs font-semibold text-red-400">Blocked</span>
+                      ) : (
+                        <span className="inline-flex items-center rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-xs font-semibold text-emerald-400">Active</span>
+                      )}
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap text-right">
+                      <UserStatusButton userId={user.id} currentStatus={user.account_status || 'active'} />
                     </td>
                   </tr>
                 ))

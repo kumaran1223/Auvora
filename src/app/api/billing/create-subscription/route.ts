@@ -1,14 +1,12 @@
 import { NextResponse } from "next/server";
-import { createClient } from "@/lib/supabase/server";
+import { requireActiveUser } from "@/lib/security/moderation";
 import { getRazorpayClient, getRazorpayPlanId } from "@/lib/razorpay";
 import { getAdminSupabaseClient } from "@/lib/supabase/admin";
 
 export async function POST(request: Request) {
   try {
-    const supabase = await createClient();
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
+    const { user, isBlocked, supabase } = await requireActiveUser();
+    if (isBlocked) { return NextResponse.json({ error: "Account blocked." }, { status: 403 }); }
 
     if (!user) {
       return NextResponse.json(
@@ -39,21 +37,77 @@ export async function POST(request: Request) {
         { status: 500 }
       );
     }
+    
+    const adminClient = getAdminSupabaseClient();
+    if (!adminClient) {
+      return NextResponse.json(
+        { error: "Server database configuration missing." },
+        { status: 500 }
+      );
+    }
 
     // Check if user already has an active or created subscription
-    const { data: existingSub } = await supabase
+    // Use .limit(1) to avoid multiple rows error, ordering by newest first
+    const { data: existingSubs } = await supabase
       .from("subscriptions")
       .select("id, status, plan, razorpay_subscription_id, razorpay_plan_id")
       .eq("user_id", user.id)
       .in("status", ["active", "authenticated", "created"])
-      .order("created_at", { ascending: false })
-      .maybeSingle();
+      .order("created_at", { ascending: false });
 
-    if (existingSub) {
-      if (existingSub.status === "active" || existingSub.status === "authenticated") {
+    if (existingSubs && existingSubs.length > 0) {
+      const activeSub = existingSubs.find((s: { status: string; plan: string; id: string; razorpay_subscription_id: string; razorpay_plan_id: string }) => s.status === "active" || s.status === "authenticated");
+      
+      if (activeSub) {
+        // Upgrade flow: Pro -> Business
+        if (activeSub.plan === "pro" && plan === "business") {
+          try {
+            // Use Razorpay subscription update mechanism
+            await razorpay.subscriptions.update(activeSub.razorpay_subscription_id, {
+              plan_id: razorpayPlanId,
+              schedule_change_at: "now"
+            });
+            
+            // Update database to reflect new plan immediately
+            const { error: updateErr } = await adminClient
+              .from("subscriptions")
+              .update({ 
+                plan: plan, 
+                razorpay_plan_id: razorpayPlanId,
+                updated_at: new Date().toISOString()
+              })
+              .eq("id", activeSub.id);
+              
+            if (updateErr) {
+              console.error("Failed to update subscription DB record after Razorpay upgrade:", updateErr);
+              return NextResponse.json({ error: "Upgraded on Razorpay but failed to update local records." }, { status: 500 });
+            }
+            
+            // Also explicitly sync profile plan
+            await adminClient
+              .from("profiles")
+              .update({ plan: plan })
+              .eq("id", user.id);
+              
+            return NextResponse.json({
+              success: true,
+              upgraded: true,
+              plan: plan,
+              message: "Successfully upgraded to Business plan."
+            }, { status: 200 });
+            
+          } catch (upgradeError) {
+            console.error("Razorpay upgrade failed:", upgradeError);
+            return NextResponse.json({
+              error: "Failed to upgrade subscription. Your current Pro plan is still active."
+            }, { status: 500 });
+          }
+        }
+        
+        // Prevent duplicate purchases or downgrades
         return NextResponse.json(
           {
-            error: `You already have an active ${existingSub.plan.toUpperCase()} subscription.`,
+            error: `You already have an active ${activeSub.plan.toUpperCase()} subscription.`,
             existingSubscription: true,
           },
           { status: 409 }
@@ -61,33 +115,26 @@ export async function POST(request: Request) {
       }
 
       // If existing subscription is in 'created' state for the same requested plan AND matches the current Razorpay plan ID, reuse it
+      const createdSub = existingSubs.find((s: { status: string; plan: string; id: string; razorpay_subscription_id: string; razorpay_plan_id: string }) => s.status === "created");
       if (
-        existingSub.status === "created" &&
-        existingSub.plan === plan &&
-        existingSub.razorpay_plan_id === razorpayPlanId
+        createdSub &&
+        createdSub.plan === plan &&
+        createdSub.razorpay_plan_id === razorpayPlanId
       ) {
         return NextResponse.json(
           {
             success: true,
-            subscriptionId: existingSub.razorpay_subscription_id,
+            subscriptionId: createdSub.razorpay_subscription_id,
             keyId:
               process.env["NEXT_PUBLIC_RAZORPAY_KEY_ID"] ||
               process.env["RAZORPAY_KEY_ID"] ||
               "",
-            plan: existingSub.plan,
+            plan: createdSub.plan,
             reused: true,
           },
           { status: 200 }
         );
       }
-    }
-
-    const adminClient = getAdminSupabaseClient();
-    if (!adminClient) {
-      return NextResponse.json(
-        { error: "Server database configuration missing." },
-        { status: 500 }
-      );
     }
 
     // Create subscription on Razorpay
@@ -149,4 +196,3 @@ export async function POST(request: Request) {
     );
   }
 }
-

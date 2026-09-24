@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { createClient } from "@/lib/supabase/server";
+import { requireActiveUser } from "@/lib/security/moderation";
 import { getDecisionById, getDecisionReport, parseDecisionReportData } from "@/lib/db/decisions";
 import { getUserUsageSummary } from "@/lib/entitlements";
 import PDFDocument from "pdfkit";
@@ -10,9 +10,8 @@ export async function GET(
 ) {
   try {
     const { id: decisionId } = await params;
-    const supabase = await createClient();
-
-    const { data: { user } } = await supabase.auth.getUser();
+    const { user, isBlocked } = await requireActiveUser();
+    if (isBlocked) { return NextResponse.json({ error: "Account blocked." }, { status: 403 }); }
     if (!user) return NextResponse.json({ error: "Authentication required." }, { status: 401 });
 
     const decision = await getDecisionById(decisionId);

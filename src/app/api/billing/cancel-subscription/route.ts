@@ -1,14 +1,12 @@
 import { NextResponse } from "next/server";
-import { createClient } from "@/lib/supabase/server";
+import { requireActiveUser } from "@/lib/security/moderation";
 import { getRazorpayClient } from "@/lib/razorpay";
 import { getAdminSupabaseClient } from "@/lib/supabase/admin";
 
 export async function POST() {
   try {
-    const supabase = await createClient();
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
+    const { user, isBlocked, supabase } = await requireActiveUser();
+    if (isBlocked) { return NextResponse.json({ error: "Account blocked." }, { status: 403 }); }
 
     if (!user) {
       return NextResponse.json(

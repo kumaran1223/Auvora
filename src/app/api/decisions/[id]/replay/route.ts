@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { createClient } from "@/lib/supabase/server";
+import { requireActiveUser } from "@/lib/security/moderation";
 import {
   getDecisionById,
   getDecisionReport,
@@ -32,10 +32,8 @@ export async function POST(
 
   try {
     // 2. Authenticate using Supabase SSR authentication
-    const supabase = await createClient();
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
+    const { user, isBlocked } = await requireActiveUser();
+    if (isBlocked) { return NextResponse.json({ error: "Account blocked." }, { status: 403 }); }
 
     // 3. Handle unauthenticated request
     if (!user) {

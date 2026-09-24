@@ -63,6 +63,25 @@ export async function updateSession(request: NextRequest) {
     return redirectResponse;
   }
 
+  // Check account status if user is logged in
+  if (user) {
+    const { data: profile } = await supabase
+      .from("profiles")
+      .select("account_status")
+      .eq("id", user.id)
+      .maybeSingle();
+
+    if (profile?.account_status === "blocked" && !pathname.startsWith("/blocked") && !pathname.startsWith("/admin")) {
+      const url = request.nextUrl.clone();
+      url.pathname = "/blocked";
+      const redirectResponse = NextResponse.redirect(url);
+      supabaseResponse.cookies.getAll().forEach((c) => {
+        redirectResponse.cookies.set(c.name, c.value, c);
+      });
+      return redirectResponse;
+    }
+  }
+
   // 2. Authenticated users visiting /login or /signup redirect to /dashboard
   if (user && (pathname.startsWith("/login") || pathname.startsWith("/signup"))) {
     const url = request.nextUrl.clone();

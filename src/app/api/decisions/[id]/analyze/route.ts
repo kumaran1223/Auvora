@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { createClient } from "@/lib/supabase/server";
+import { requireActiveUser } from "@/lib/security/moderation";
 import { getAdminSupabaseClient } from "@/lib/supabase/admin";
 import { getDecisionById, updateDecision } from "@/lib/db/decisions";
 import { normalizeDecisionContext } from "@/lib/ai/types";
@@ -20,10 +20,8 @@ export async function POST(
 
   try {
     // 1. Authenticate user sequentially
-    const supabase = await createClient();
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
+    const { user, isBlocked, supabase } = await requireActiveUser();
+    if (isBlocked) { return NextResponse.json({ error: "Account blocked." }, { status: 403 }); }
 
     if (!user) {
       console.log(`[AI LATENCY] auth-loading: ${Math.round(performance.now() - t_auth_load_start)}ms (status: failed)`);
