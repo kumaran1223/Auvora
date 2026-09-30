@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { createClient } from "@/lib/supabase/server";
 import { Navbar } from "@/components/landing/navbar";
 import { Hero } from "@/components/landing/hero";
+import { HowToUse } from "@/components/landing/how-to-use";
 import { ProblemSection } from "@/components/landing/problem-section";
 import { HowItWorks } from "@/components/landing/how-it-works";
 import { TrustSection } from "@/components/landing/trust-section";
@@ -42,6 +43,7 @@ export default async function HomePage() {
     <main className="min-h-screen bg-zinc-950 text-zinc-100 selection:bg-zinc-800 selection:text-white">
       <Navbar isAuthenticated={isAuthenticated} email={email} isAdmin={isAdmin} />
       <Hero isAuthenticated={isAuthenticated} />
+      <HowToUse />
       <ProblemSection />
       <HowItWorks />
       <TrustSection />
