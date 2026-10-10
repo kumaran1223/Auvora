@@ -16,12 +16,12 @@ export function Hero({ isAuthenticated }: HeroProps) {
               <span>AI Decision-Intelligence for Business</span>
             </div>
 
-            <h1 className="text-5xl font-extrabold tracking-tight text-white sm:text-6xl lg:text-7xl leading-tight animate-fade-in-up" style={{ animationDelay: '60ms' }}>
+            <h1 className="text-5xl font-extrabold tracking-tight text-foreground sm:text-6xl lg:text-7xl leading-tight animate-fade-in-up" style={{ animationDelay: '60ms' }}>
               Think it through. <br />
-              <span className="text-zinc-400 font-normal">Before reality does.</span>
+              <span className="text-muted-foreground font-normal">Before reality does.</span>
             </h1>
 
-            <p className="max-w-2xl text-lg text-zinc-300 md:text-xl leading-relaxed animate-fade-in-up" style={{ animationDelay: '120ms' }}>
+            <p className="max-w-2xl text-lg text-muted-foreground md:text-xl leading-relaxed animate-fade-in-up" style={{ animationDelay: '120ms' }}>
               Auvora stress-tests important business decisions—exposing hidden assumptions, missing evidence, risks, and consequences before you commit capital.
             </p>
 
@@ -29,20 +29,20 @@ export function Hero({ isAuthenticated }: HeroProps) {
               {isAuthenticated ? (
                 <Link
                   href="/decisions/new"
-                  className="inline-flex items-center justify-center rounded-md bg-white px-8 py-4 text-base font-bold text-zinc-950 transition-all duration-200 hover:bg-zinc-200 hover:scale-[1.02] focus:outline-none focus:ring-2 focus:ring-zinc-400 focus:ring-offset-2 focus:ring-offset-zinc-950 active:scale-95 motion-reduce:transition-none motion-reduce:transform-none"
+                  className="inline-flex items-center justify-center rounded-md bg-primary px-8 py-4 text-base font-bold text-primary-foreground transition-all duration-200 hover:bg-primary/90 hover:scale-[1.02] focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:ring-offset-background active:scale-95 motion-reduce:transition-none motion-reduce:transform-none"
                 >
                   Stress-test a decision
                 </Link>
               ) : (
                 <GuestCtaButton
-                  className="inline-flex items-center justify-center rounded-md bg-white px-8 py-4 text-base font-bold text-zinc-950 transition-all duration-200 hover:bg-zinc-200 hover:scale-[1.02] focus:outline-none focus:ring-2 focus:ring-zinc-400 focus:ring-offset-2 focus:ring-offset-zinc-950 active:scale-95 motion-reduce:transition-none motion-reduce:transform-none"
+                  className="inline-flex items-center justify-center rounded-md bg-primary px-8 py-4 text-base font-bold text-primary-foreground transition-all duration-200 hover:bg-primary/90 hover:scale-[1.02] focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:ring-offset-background active:scale-95 motion-reduce:transition-none motion-reduce:transform-none"
                 >
                   Try Auvora Free
                 </GuestCtaButton>
               )}
               <a
                 href="#how-it-works"
-                className="inline-flex items-center justify-center rounded-md border border-zinc-700 bg-zinc-900 px-8 py-4 text-base font-medium text-zinc-200 transition-all duration-200 hover:bg-zinc-800 hover:text-white focus:outline-none focus:ring-2 focus:ring-zinc-500 focus:ring-offset-2 focus:ring-offset-zinc-950 active:scale-95 motion-reduce:transition-none motion-reduce:transform-none"
+                className="inline-flex items-center justify-center rounded-md border border-border bg-secondary px-8 py-4 text-base font-medium text-secondary-foreground transition-all duration-200 hover:bg-secondary/80 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:ring-offset-background active:scale-95 motion-reduce:transition-none motion-reduce:transform-none"
               >
                 See how it works
               </a>

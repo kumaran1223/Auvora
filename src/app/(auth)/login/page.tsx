@@ -1,9 +1,12 @@
-﻿"use client";
+"use client";
 
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 
 const IconChallenge = ({ className }: { className?: string }) => (
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
@@ -69,28 +72,28 @@ export default function LoginPage() {
   };
 
   const valueProps = [
-    { icon: <IconChallenge className="h-5 w-5 text-amber-400" />, label: "Challenge assumptions" },
-    { icon: <IconSearch className="h-5 w-5 text-blue-400" />, label: "Find missing information" },
-    { icon: <IconAlert className="h-5 w-5 text-red-400" />, label: "Expose hidden risks" },
+    { icon: <IconChallenge className="h-5 w-5 text-warning" />, label: "Challenge assumptions" },
+    { icon: <IconSearch className="h-5 w-5 text-info" />, label: "Find missing information" },
+    { icon: <IconAlert className="h-5 w-5 text-destructive" />, label: "Expose hidden risks" },
     { icon: <IconActivity className="h-5 w-5 text-purple-400" />, label: "Understand consequences" },
-    { icon: <IconCompare className="h-5 w-5 text-emerald-400" />, label: "Compare alternatives" },
+    { icon: <IconCompare className="h-5 w-5 text-success" />, label: "Compare alternatives" },
   ];
 
   return (
-    <main className="flex min-h-screen bg-zinc-950 text-zinc-100">
+    <main className="flex min-h-screen bg-background text-foreground">
       <div className="flex w-full flex-col lg:flex-row">
 
-        {/* Left Side - Value Proposition */}
-        <div className="relative hidden w-full flex-col justify-center border-r border-zinc-800 bg-zinc-900/40 p-12 lg:flex lg:w-1/2 xl:p-24 animate-in fade-in duration-700 motion-reduce:transition-none motion-reduce:animate-none">
+        {/* Left Side */}
+        <div className="relative hidden w-full flex-col justify-center border-r border-border bg-secondary/40 p-12 lg:flex lg:w-1/2 xl:p-24 animate-in fade-in duration-700 motion-reduce:transition-none motion-reduce:animate-none">
           <div className="mx-auto max-w-lg space-y-10">
             <div className="space-y-4">
-              <h1 className="text-4xl font-extrabold tracking-tight text-white xl:text-5xl">
+              <h1 className="text-4xl font-extrabold tracking-tight xl:text-5xl">
                 Welcome back
               </h1>
-              <p className="text-xl font-medium text-zinc-300">
+              <p className="text-xl font-medium text-muted-foreground">
                 Continue stress-testing your decisions.
               </p>
-              <p className="text-base leading-relaxed text-zinc-400">
+              <p className="text-base leading-relaxed text-muted-foreground">
                 Auvora helps you stress-test important business decisions before you commit.
               </p>
             </div>
@@ -99,73 +102,68 @@ export default function LoginPage() {
               {valueProps.map((prop, idx) => (
                 <div
                   key={idx}
-                  className="flex items-center space-x-4 rounded-xl border border-zinc-800/80 bg-zinc-950/50 p-4 transition-all duration-300 hover:border-zinc-700 hover:bg-zinc-900 motion-reduce:transition-none delay-100 animate-in slide-in-from-left-4 fade-in fill-mode-backwards"
+                  className="flex items-center space-x-4 rounded-xl border border-border bg-card p-4 transition-all duration-300 hover:border-muted hover:bg-secondary motion-reduce:transition-none delay-100 animate-in slide-in-from-left-4 fade-in fill-mode-backwards"
                   style={{ animationDelay: `${(idx + 1) * 100}ms` }}
                 >
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-zinc-900">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-secondary">
                     {prop.icon}
                   </div>
-                  <span className="text-base font-semibold text-zinc-200">{prop.label}</span>
+                  <span className="text-base font-semibold text-foreground">{prop.label}</span>
                 </div>
               ))}
             </div>
           </div>
         </div>
 
-        {/* Right Side - Login Form */}
+        {/* Right Side */}
         <div className="flex w-full items-center justify-center p-6 lg:w-1/2 xl:p-12 animate-in fade-in slide-in-from-bottom-4 duration-500 motion-reduce:transition-none motion-reduce:animate-none">
-          <div className="w-full max-w-md space-y-8 rounded-2xl border border-zinc-800 bg-zinc-900/60 p-8 sm:p-10 shadow-2xl transition-all duration-300 hover:border-zinc-700/80 hover:shadow-zinc-900/50 motion-reduce:transition-none">
+          <div className="w-full max-w-md space-y-8 rounded-2xl border border-border bg-card p-8 sm:p-10 shadow-2xl transition-all duration-300">
 
             <div className="space-y-2 text-center lg:text-left">
-              <h2 className="text-3xl font-bold tracking-tight text-white">Sign in to Auvora</h2>
-              <p className="text-sm text-zinc-400">Welcome back. Stress-test your decisions.</p>
+              <h2 className="text-3xl font-bold tracking-tight">Sign in to Auvora</h2>
+              <p className="text-sm text-muted-foreground">Welcome back. Stress-test your decisions.</p>
             </div>
 
             {error && (
-              <div className="rounded-md border border-red-900/50 bg-red-950/40 p-4 text-sm text-red-400 animate-in fade-in slide-in-from-top-2 duration-300 motion-reduce:animate-none">
+              <div className="rounded-md border border-destructive/50 bg-destructive/10 p-4 text-sm text-destructive animate-in fade-in slide-in-from-top-2 duration-300">
                 {error}
               </div>
             )}
 
             <form onSubmit={handleLogin} className="space-y-5">
               <div className="space-y-1.5">
-                <label className="text-sm font-medium text-zinc-300" htmlFor="email">
-                  Email address
-                </label>
-                <input
+                <Label htmlFor="email">Email address</Label>
+                <Input
                   id="email"
                   type="email"
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="you@example.com"
-                  className="w-full rounded-lg border border-zinc-800 bg-zinc-950 px-4 py-2.5 text-sm text-zinc-100 placeholder-zinc-500 transition-all duration-200 focus:border-amber-500/50 focus:outline-none focus:ring-2 focus:ring-amber-500/20 hover:border-zinc-700 motion-reduce:transition-none"
                 />
               </div>
 
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between">
-                  <label className="text-sm font-medium text-zinc-300" htmlFor="password">
-                    Password
-                  </label>
-                  <Link href="/forgot-password" className="text-sm font-medium text-zinc-400 hover:text-white transition">
+                  <Label htmlFor="password">Password</Label>
+                  <Link href="/forgot-password" className="text-sm font-medium text-muted-foreground hover:text-foreground transition">
                     Forgot password?
                   </Link>
                 </div>
                 <div className="relative">
-                  <input
+                  <Input
                     id="password"
                     type={showPassword ? "text" : "password"}
                     required
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="********"
-                    className="w-full rounded-lg border border-zinc-800 bg-zinc-950 px-4 py-2.5 pr-10 text-sm text-zinc-100 placeholder-zinc-500 transition-all duration-200 focus:border-amber-500/50 focus:outline-none focus:ring-2 focus:ring-amber-500/20 hover:border-zinc-700 motion-reduce:transition-none"
+                    className="pr-10"
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
-                    className="absolute inset-y-0 right-0 flex items-center pr-3 text-zinc-400 hover:text-zinc-300"
+                    className="absolute inset-y-0 right-0 flex items-center pr-3 text-muted-foreground hover:text-foreground"
                     aria-label={showPassword ? "Hide password" : "Show password"}
                   >
                     {showPassword ? <IconEyeOff className="h-4 w-4" /> : <IconEye className="h-4 w-4" />}
@@ -173,24 +171,22 @@ export default function LoginPage() {
                 </div>
               </div>
 
-              <button
-                type="submit"
-                disabled={loading}
-                className="w-full rounded-lg bg-white px-4 py-3 text-sm font-bold text-zinc-950 transition-all duration-200 hover:bg-zinc-200 hover:scale-[1.02] focus:outline-none focus:ring-2 focus:ring-zinc-400 focus:ring-offset-2 focus:ring-offset-zinc-900 active:scale-95 disabled:pointer-events-none disabled:opacity-50 motion-reduce:transition-none motion-reduce:transform-none"
-              >
-                {loading ? "Signing in..." : "Sign in"}
-              </button>
+              <div className="pt-2">
+                <Button type="submit" className="w-full" size="lg" disabled={loading}>
+                  {loading ? "Signing in..." : "Sign in"}
+                </Button>
+              </div>
             </form>
 
-            <div className="text-center text-sm text-zinc-400 pt-2">
+            <div className="text-center text-sm text-muted-foreground">
               Don&apos;t have an account?{" "}
-              <Link href="/onboarding" className="font-semibold text-zinc-200 underline transition-colors hover:text-white focus:outline-none focus:ring-2 focus:ring-zinc-400 rounded px-1 -mx-1">
-                Create one
+              <Link href="/signup" className="font-semibold text-foreground hover:underline">
+                Sign up
               </Link>
             </div>
+
           </div>
         </div>
-
       </div>
     </main>
   );
