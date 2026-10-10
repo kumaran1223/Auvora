@@ -21,7 +21,7 @@ RETURNS boolean
 LANGUAGE plpgsql
 SECURITY DEFINER
 SET search_path = public
-AS \$\$
+AS $$
 DECLARE
     v_current_date date;
     v_usage_record public.ai_provider_usage%ROWTYPE;
@@ -49,4 +49,4 @@ BEGIN
 
     RETURN true;
 END;
-\$\$;
+$$;
