@@ -84,18 +84,18 @@ usage_remaining=${usage.remainingCount}`);
 
   return (
     <main 
-      className="min-h-screen bg-zinc-950 text-zinc-100 p-6 md:p-12"
+      className="min-h-screen bg-background text-foreground p-6 md:p-12"
       data-diagnostic-render-time={Date.now()}
       data-diagnostic-plan={usage.planName}
     >
       <div className="mx-auto max-w-7xl space-y-8 animate-fade-in-up">
         {/* Header */}
-        <header className="flex items-start justify-between border-b border-zinc-800 pb-6 sm:items-center">
+        <header className="flex items-start justify-between border-b border-border pb-6 sm:items-center">
           <div className="space-y-1 pr-4">
             <Link href="/" className="inline-block hover:opacity-80 transition-opacity">
-              <h1 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">Auvora</h1>
+              <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">Auvora</h1>
             </Link>
-            <p className="text-xs font-medium text-zinc-400 sm:text-sm">
+            <p className="text-xs font-medium text-muted-foreground sm:text-sm">
               Think it through. Before reality does.
             </p>
           </div>
@@ -107,19 +107,19 @@ usage_remaining=${usage.remainingCount}`);
         {/* Dashboard Actions Bar */}
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h2 className="text-xl font-semibold text-white">Decision Intelligence Dashboard</h2>
-            <p className="text-sm text-zinc-400">Stress-test choices, surface risks, and track outcomes.</p>
+            <h2 className="text-xl font-semibold text-foreground">Decision Intelligence Dashboard</h2>
+            <p className="text-sm text-muted-foreground">Stress-test choices, surface risks, and track outcomes.</p>
           </div>
-          <div className="flex items-center gap-3">
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
             <Link
               href="/dashboard/patterns"
-              className="inline-flex items-center justify-center rounded-md border border-zinc-700 bg-zinc-900 px-4 py-2 text-sm font-semibold text-zinc-200 transition hover:border-zinc-600 hover:bg-zinc-800 focus:outline-none focus:ring-2 focus:ring-zinc-400"
+              className="inline-flex items-center justify-center rounded-md border border-border bg-transparent px-4 py-2 text-sm font-semibold text-foreground transition-all duration-200 hover:bg-accent hover:text-accent-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:ring-offset-background active:scale-95 motion-reduce:transition-none motion-reduce:transform-none"
             >
               Decision Patterns
             </Link>
             <Link
               href="/decisions/new"
-              className="inline-flex items-center justify-center rounded-md bg-white px-4 py-2 text-sm font-semibold text-zinc-950 transition hover:bg-zinc-200 focus:outline-none focus:ring-2 focus:ring-zinc-400"
+              className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground transition-all duration-200 hover:bg-primary/90 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:ring-offset-background active:scale-95 motion-reduce:transition-none motion-reduce:transform-none"
             >
               + New Decision
             </Link>
@@ -131,41 +131,41 @@ usage_remaining=${usage.remainingCount}`);
 
         {/* Summary Metrics Grid */}
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-          <div className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-5 space-y-1">
-            <span className="text-xs font-medium text-zinc-400 uppercase tracking-wider">
+          <div className="rounded-xl border border-border bg-card p-5 space-y-1">
+            <span className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
               Decisions this month
             </span>
-            <div className="text-3xl font-bold text-white">{decisionsThisMonth}</div>
+            <div className="text-3xl font-bold text-foreground">{decisionsThisMonth}</div>
           </div>
 
-          <div className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-5 space-y-1">
-            <span className="text-xs font-medium text-zinc-400 uppercase tracking-wider">
+          <div className="rounded-xl border border-border bg-card p-5 space-y-1">
+            <span className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
               Completed decisions
             </span>
-            <div className="text-3xl font-bold text-white">{completedDecisions}</div>
+            <div className="text-3xl font-bold text-foreground">{completedDecisions}</div>
           </div>
 
-          <div className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-5 space-y-1">
-            <span className="text-xs font-medium text-zinc-400 uppercase tracking-wider">
+          <div className="rounded-xl border border-border bg-card p-5 space-y-1">
+            <span className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
               Needing review (Draft)
             </span>
-            <div className="text-3xl font-bold text-white">{needingReview}</div>
+            <div className="text-3xl font-bold text-foreground">{needingReview}</div>
           </div>
         </div>
 
         {/* Decision History Section */}
-        <div className="space-y-4 pt-4 border-t border-zinc-800/80">
-          <h3 className="text-base font-semibold text-zinc-200">Decision History & Outcomes</h3>
+        <div className="space-y-4 pt-4 border-t border-border">
+          <h3 className="text-base font-semibold text-foreground">Decision History & Outcomes</h3>
           <DecisionHistory decisions={allDecisions} />
         </div>
 
         {/* Account Settings / Danger Zone */}
-        <div className="space-y-4 pt-8 border-t border-zinc-800/80">
+        <div className="space-y-4 pt-8 border-t border-border">
           <h3 className="text-base font-semibold text-red-500">Account & Data Settings</h3>
           <div className="rounded-xl border border-red-900/30 bg-red-950/10 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="space-y-1 max-w-2xl">
-              <h4 className="text-sm font-semibold text-zinc-200">Request Account & Data Deletion</h4>
-              <p className="text-sm text-zinc-400 leading-relaxed">
+              <h4 className="text-sm font-semibold text-foreground">Request Account & Data Deletion</h4>
+              <p className="text-sm text-muted-foreground leading-relaxed">
                 You can request the permanent deletion of your Auvora account and all associated decision data. Deletion requests are processed by our support team. Please note that this action is strictly irreversible.
               </p>
             </div>

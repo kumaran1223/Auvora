@@ -47,21 +47,21 @@ export function ProfileDropdown({ email, isAdmin }: ProfileDropdownProps) {
       <button
         type="button"
         onClick={() => setOpen(!open)}
-        className="flex h-9 w-9 items-center justify-center rounded-full bg-zinc-800 text-sm font-semibold text-zinc-100 hover:bg-zinc-700 focus:outline-none focus:ring-2 focus:ring-zinc-500 transition"
+        className="flex h-9 w-9 items-center justify-center rounded-full bg-secondary text-sm font-semibold text-secondary-foreground hover:bg-secondary/80 focus:outline-none focus:ring-2 focus:ring-ring transition"
       >
         {initial}
       </button>
 
       {open && (
-        <div className="absolute right-0 mt-2 w-56 origin-top-right rounded-md border border-zinc-800 bg-zinc-900 shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none z-50">
-          <div className="px-4 py-3 border-b border-zinc-800">
-            <p className="text-sm font-medium text-zinc-100 truncate">{email}</p>
+        <div className="absolute right-0 mt-2 w-56 origin-top-right rounded-md border border-border bg-popover shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none z-50">
+          <div className="px-4 py-3 border-b border-border">
+            <p className="text-sm font-medium text-popover-foreground truncate">{email}</p>
           </div>
           <div className="py-1">
             <Link
               href="/dashboard"
               onClick={() => setOpen(false)}
-              className="block px-4 py-2 text-sm text-zinc-300 hover:bg-zinc-800 hover:text-white transition"
+              className="block px-4 py-2 text-sm text-muted-foreground hover:bg-accent hover:text-accent-foreground transition"
             >
               Dashboard
             </Link>
@@ -69,10 +69,10 @@ export function ProfileDropdown({ email, isAdmin }: ProfileDropdownProps) {
               <Link
                 href="/admin"
                 onClick={() => setOpen(false)}
-                className="block px-4 py-2 text-sm text-zinc-300 hover:bg-zinc-800 hover:text-white transition flex items-center justify-between"
+                className="block px-4 py-2 text-sm text-muted-foreground hover:bg-accent hover:text-accent-foreground transition flex items-center justify-between"
               >
                 <span>Admin Panel</span>
-                <svg className="w-4 h-4 text-zinc-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <svg className="w-4 h-4 opacity-70" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
                 </svg>
               </Link>
@@ -80,7 +80,7 @@ export function ProfileDropdown({ email, isAdmin }: ProfileDropdownProps) {
             <button
               onClick={handleLogout}
               disabled={loading}
-              className="block w-full text-left px-4 py-2 text-sm text-zinc-300 hover:bg-zinc-800 hover:text-white transition disabled:opacity-50"
+              className="block w-full text-left px-4 py-2 text-sm text-muted-foreground hover:bg-accent hover:text-accent-foreground transition disabled:opacity-50"
             >
               {loading ? "Signing out..." : "Sign out"}
             </button>

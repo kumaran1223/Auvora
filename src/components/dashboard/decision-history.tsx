@@ -3,6 +3,8 @@
 import { useState, useMemo } from "react";
 import Link from "next/link";
 import type { DecisionWithMeta } from "@/lib/db/decisions";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
 
 interface DecisionHistoryProps {
   decisions: DecisionWithMeta[];
@@ -20,7 +22,7 @@ export function DecisionHistory({ decisions }: DecisionHistoryProps) {
     draft: "border-amber-500/30 bg-amber-500/10 text-amber-400",
     analyzing: "border-blue-500/30 bg-blue-500/10 text-blue-400",
     completed: "border-emerald-500/30 bg-emerald-500/10 text-emerald-400",
-    archived: "border-zinc-700 bg-zinc-800 text-zinc-400",
+    archived: "border-border bg-muted text-muted-foreground",
   };
 
   const outcomeColors: Record<string, { label: string; classNames: string }> = {
@@ -38,7 +40,7 @@ export function DecisionHistory({ decisions }: DecisionHistoryProps) {
     },
     cancelled: {
       label: "Cancelled",
-      classNames: "border-zinc-700 bg-zinc-800 text-zinc-400",
+      classNames: "border-border bg-muted text-muted-foreground",
     },
   };
 
@@ -101,11 +103,11 @@ export function DecisionHistory({ decisions }: DecisionHistoryProps) {
   return (
     <div className="space-y-6">
       {/* Controls Bar: Search, Filters, Sort */}
-      <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between rounded-xl border border-zinc-800 bg-zinc-900/60 p-6">
+      <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between rounded-xl border border-border bg-card p-6">
         {/* Search Bar */}
-        <div className="relative flex-1">
+        <div className="relative flex-1 w-full md:w-auto">
           <svg
-            className="absolute left-3 top-2.5 h-4 w-4 text-zinc-500"
+            className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground z-10"
             fill="none"
             stroke="currentColor"
             viewBox="0 0 24 24"
@@ -117,7 +119,7 @@ export function DecisionHistory({ decisions }: DecisionHistoryProps) {
               d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
             />
           </svg>
-          <input
+          <Input
             type="text"
             value={searchTerm}
             onChange={(e) => {
@@ -125,12 +127,12 @@ export function DecisionHistory({ decisions }: DecisionHistoryProps) {
               setCurrentPage(1);
             }}
             placeholder="Search decisions by title or keywords..."
-            className="w-full rounded-md border border-zinc-700 bg-zinc-950 pl-9 pr-4 py-2 text-sm text-white placeholder-zinc-500 transition-all duration-200 focus:border-amber-500/50 focus:outline-none focus:ring-2 focus:ring-amber-500/20 hover:border-zinc-700 motion-reduce:transition-none"
+            className="pl-9 w-full"
           />
         </div>
 
         {/* Filter Dropdowns */}
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-3">
           {/* Status Filter */}
           <select
             value={statusFilter}
@@ -138,7 +140,7 @@ export function DecisionHistory({ decisions }: DecisionHistoryProps) {
               setStatusFilter(e.target.value);
               setCurrentPage(1);
             }}
-            className="rounded-md border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm font-medium text-zinc-200 transition-all duration-200 focus:border-amber-500/50 focus:outline-none focus:ring-2 focus:ring-amber-500/20 hover:border-zinc-700 motion-reduce:transition-none"
+            className="w-full sm:w-auto rounded-md border border-input bg-background px-3 py-2 text-sm font-medium text-foreground transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-ring hover:bg-accent motion-reduce:transition-none"
           >
             <option value="all">All Statuses</option>
             <option value="draft">Draft</option>
@@ -154,7 +156,7 @@ export function DecisionHistory({ decisions }: DecisionHistoryProps) {
               setOutcomeFilter(e.target.value);
               setCurrentPage(1);
             }}
-            className="rounded-md border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm font-medium text-zinc-200 transition-all duration-200 focus:border-amber-500/50 focus:outline-none focus:ring-2 focus:ring-amber-500/20 hover:border-zinc-700 motion-reduce:transition-none"
+            className="w-full sm:w-auto rounded-md border border-input bg-background px-3 py-2 text-sm font-medium text-foreground transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-ring hover:bg-accent motion-reduce:transition-none"
           >
             <option value="all">All Outcomes</option>
             <option value="needs_outcome">Needs Outcome</option>
@@ -171,7 +173,7 @@ export function DecisionHistory({ decisions }: DecisionHistoryProps) {
               setSortBy(e.target.value as "newest" | "oldest" | "updated");
               setCurrentPage(1);
             }}
-            className="rounded-md border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm font-medium text-zinc-200 transition-all duration-200 focus:border-amber-500/50 focus:outline-none focus:ring-2 focus:ring-amber-500/20 hover:border-zinc-700 motion-reduce:transition-none"
+            className="w-full sm:w-auto rounded-md border border-input bg-background px-3 py-2 text-sm font-medium text-foreground transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-ring hover:bg-accent motion-reduce:transition-none"
           >
             <option value="newest">Newest First</option>
             <option value="oldest">Oldest First</option>
@@ -182,24 +184,24 @@ export function DecisionHistory({ decisions }: DecisionHistoryProps) {
 
       {/* Decision List */}
       {decisions.length === 0 ? (
-        <div className="flex min-h-[260px] flex-col items-center justify-center rounded-xl border border-dashed border-zinc-800 bg-zinc-900/40 p-8 text-center space-y-4 animate-fade-in-up">
+        <div className="flex min-h-[260px] flex-col items-center justify-center rounded-xl border border-dashed border-border bg-card/40 p-8 text-center space-y-4 animate-fade-in-up">
           <div className="space-y-2 max-w-md">
-            <h4 className="text-xl font-bold text-white">No decisions stress-tested yet</h4>
-            <p className="text-base text-zinc-400 leading-relaxed">
+            <h4 className="text-xl font-bold text-foreground">No decisions stress-tested yet</h4>
+            <p className="text-base text-muted-foreground leading-relaxed">
               Auvora challenges your assumptions, exposes evidence gaps, and maps second-order consequences before you commit capital.
             </p>
           </div>
           <Link
             href="/decisions/new"
-            className="inline-flex items-center justify-center rounded-md bg-white px-5 py-2.5 text-sm font-bold text-zinc-950 transition-all duration-200 hover:bg-zinc-200 hover:scale-[1.02] focus:outline-none focus:ring-2 focus:ring-zinc-400 focus:ring-offset-2 focus:ring-offset-zinc-950 active:scale-95 motion-reduce:transition-none motion-reduce:transform-none"
+            className="inline-flex items-center justify-center rounded-md bg-primary px-5 py-2.5 text-sm font-bold text-primary-foreground transition-all duration-200 hover:bg-primary/90 hover:scale-[1.02] focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:ring-offset-background active:scale-95 motion-reduce:transition-none motion-reduce:transform-none"
           >
             + Stress-test your first decision
           </Link>
         </div>
       ) : paginatedDecisions.length === 0 ? (
-        <div className="flex min-h-[220px] flex-col items-center justify-center rounded-xl border border-dashed border-zinc-800 bg-zinc-900/20 p-8 text-center space-y-3 animate-fade-in-up">
-          <h4 className="text-lg font-semibold text-white">No matching decisions found</h4>
-          <p className="text-sm text-zinc-400 max-w-sm">
+        <div className="flex min-h-[220px] flex-col items-center justify-center rounded-xl border border-dashed border-border bg-muted/20 p-8 text-center space-y-3 animate-fade-in-up">
+          <h4 className="text-lg font-semibold text-foreground">No matching decisions found</h4>
+          <p className="text-sm text-muted-foreground max-w-sm">
             Try adjusting your search terms or filters to find what you&apos;re looking for.
           </p>
           {(searchTerm || statusFilter !== "all" || outcomeFilter !== "all") && (
@@ -210,14 +212,14 @@ export function DecisionHistory({ decisions }: DecisionHistoryProps) {
                 setOutcomeFilter("all");
                 setCurrentPage(1);
               }}
-              className="text-sm font-semibold text-amber-400 transition-colors duration-200 hover:text-amber-300 hover:underline focus:outline-none focus:ring-2 focus:ring-amber-500/50 rounded-sm motion-reduce:transition-none"
+              className="text-sm font-semibold text-primary transition-colors duration-200 hover:text-primary/80 hover:underline focus:outline-none focus:ring-2 focus:ring-ring rounded-sm motion-reduce:transition-none"
             >
               Clear filters & reset view
             </button>
           )}
         </div>
       ) : (
-        <div className="divide-y divide-zinc-800/60 overflow-hidden rounded-xl border border-zinc-800 bg-zinc-900/40">
+        <div className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card/50">
           {paginatedDecisions.map((decision, idx) => {
             const outcomeBadge = decision.outcome?.outcome_status
               ? outcomeColors[decision.outcome.outcome_status]
@@ -227,13 +229,13 @@ export function DecisionHistory({ decisions }: DecisionHistoryProps) {
             return (
               <div
                 key={decision.id}
-                className="flex flex-col gap-4 p-6 sm:flex-row sm:items-center sm:justify-between transition-all duration-200 hover:bg-zinc-800/80 hover:shadow-lg motion-reduce:transition-none animate-fade-in-up" style={{ animationDelay: `${Math.min(idx * 60, 300)}ms` }}
+                className="flex flex-col gap-4 p-6 sm:flex-row sm:items-center sm:justify-between transition-all duration-200 hover:bg-accent/50 hover:shadow-sm motion-reduce:transition-none animate-fade-in-up" style={{ animationDelay: `${Math.min(idx * 60, 300)}ms` }}
               >
-                <div className="space-y-2 flex-1">
+                <div className="space-y-2 flex-1 min-w-0">
                   <div className="flex flex-wrap items-center gap-2.5">
                     <Link
                       href={`/decisions/${decision.id}`}
-                      className="font-bold text-white hover:underline text-base"
+                      className="font-bold text-foreground hover:underline text-base break-words"
                     >
                       {decision.title}
                     </Link>
@@ -249,7 +251,7 @@ export function DecisionHistory({ decisions }: DecisionHistoryProps) {
 
                     {/* Risk Score Badge */}
                     {decision.risk_score != null && (
-                      <span className="rounded-full border border-zinc-700 bg-zinc-800 px-2 py-0.5 text-[10px] font-semibold text-zinc-300">
+                      <span className="rounded-full border border-border bg-muted px-2 py-0.5 text-[10px] font-semibold text-muted-foreground">
                         Risk: {decision.risk_score}/100
                       </span>
                     )}
@@ -257,29 +259,29 @@ export function DecisionHistory({ decisions }: DecisionHistoryProps) {
                     {/* Outcome Badge */}
                     {outcomeBadge ? (
                       <span
-                        className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider ${outcomeBadge.classNames}`}
+                        className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider whitespace-nowrap ${outcomeBadge.classNames}`}
                       >
                         Outcome: {outcomeBadge.label}
                       </span>
                     ) : needsOutcome ? (
-                      <span className="rounded-full border border-amber-500/30 bg-amber-500/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-amber-400">
+                      <span className="rounded-full border border-amber-500/30 bg-amber-500/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-amber-400 whitespace-nowrap">
                         Needs Outcome
                       </span>
                     ) : null}
                   </div>
 
                   {/* Metadata Tags */}
-                  <div className="flex flex-wrap items-center gap-3 text-sm text-zinc-400">
-                    {decision.industry && <span>Industry: <strong className="text-zinc-300">{decision.industry}</strong></span>}
-                    {decision.timeline && <span>Horizon: <strong className="text-zinc-300">{decision.timeline}</strong></span>}
+                  <div className="flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
+                    {decision.industry && <span>Industry: <strong className="text-foreground">{decision.industry}</strong></span>}
+                    {decision.timeline && <span>Horizon: <strong className="text-foreground">{decision.timeline}</strong></span>}
                     <span>Created: {new Date(decision.created_at).toLocaleDateString()}</span>
                   </div>
                 </div>
 
-                <div className="flex items-center space-x-2 shrink-0">
+                <div className="flex items-center shrink-0">
                   <Link
                     href={`/decisions/${decision.id}`}
-                    className="rounded-md border border-zinc-700 bg-zinc-800 px-3.5 py-1.5 text-sm font-semibold text-zinc-200 transition-all duration-200 hover:bg-zinc-700 hover:text-white focus:outline-none focus:ring-2 focus:ring-zinc-500 focus:ring-offset-2 focus:ring-offset-zinc-950 active:scale-95 motion-reduce:transition-none motion-reduce:transform-none"
+                    className="inline-flex w-full sm:w-auto items-center justify-center rounded-md border border-input bg-background px-3 py-1.5 text-sm font-medium text-foreground transition-all duration-200 hover:bg-accent hover:text-accent-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 active:scale-95 motion-reduce:transition-none motion-reduce:transform-none"
                   >
                     Open Decision →
                   </Link>
@@ -292,37 +294,40 @@ export function DecisionHistory({ decisions }: DecisionHistoryProps) {
 
       {/* Pagination Bar */}
       {totalItems > 0 && (
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between text-sm text-zinc-400 pt-2 border-t border-zinc-800">
-          <div>
-            Showing <strong className="text-white font-bold">{startItem}</strong> to{" "}
-            <strong className="text-white font-bold">{endItem}</strong> of{" "}
-            <strong className="text-white font-bold">{totalItems}</strong> decisions
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between text-sm text-muted-foreground pt-4 border-t border-border">
+          <div className="text-center sm:text-left">
+            Showing <strong className="text-foreground font-bold">{startItem}</strong> to{" "}
+            <strong className="text-foreground font-bold">{endItem}</strong> of{" "}
+            <strong className="text-foreground font-bold">{totalItems}</strong> decisions
           </div>
 
-          <div className="flex items-center space-x-2">
-            <button
+          <div className="flex flex-row items-center justify-center sm:justify-end gap-2 w-full sm:w-auto">
+            <Button
+              variant="outline"
+              size="sm"
               onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
               disabled={activePage <= 1}
-              className="rounded-md border border-zinc-800 bg-zinc-900 px-3 py-1.5 text-sm font-medium text-zinc-300 transition-all duration-200 hover:bg-zinc-800 hover:text-white focus:outline-none focus:ring-2 focus:ring-zinc-500 focus:ring-offset-2 focus:ring-offset-zinc-950 active:scale-95 disabled:opacity-40 disabled:pointer-events-none motion-reduce:transition-none motion-reduce:transform-none"
+              className="flex-1 sm:flex-none"
             >
               ← Previous
-            </button>
+            </Button>
 
-            <span className="px-2 font-medium text-zinc-400">
+            <span className="px-2 font-medium text-muted-foreground whitespace-nowrap">
               Page {activePage} of {totalPages}
             </span>
 
-            <button
+            <Button
+              variant="outline"
+              size="sm"
               onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
               disabled={activePage >= totalPages}
-              className="rounded-md border border-zinc-800 bg-zinc-900 px-3 py-1.5 text-sm font-medium text-zinc-300 transition-all duration-200 hover:bg-zinc-800 hover:text-white focus:outline-none focus:ring-2 focus:ring-zinc-500 focus:ring-offset-2 focus:ring-offset-zinc-950 active:scale-95 disabled:opacity-40 disabled:pointer-events-none motion-reduce:transition-none motion-reduce:transform-none"
+              className="flex-1 sm:flex-none"
             >
               Next →
-            </button>
+            </Button>
           </div>
         </div>
       )}
     </div>
   );
 }
-
