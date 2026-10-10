@@ -26,7 +26,7 @@ export interface ReserveAnalysisResult {
   allowed: boolean;
   current_count: number;
   limit: number | null;
-  plan: PlanType;
+  plan: PlanType | string;
   error?: string;
   isUnlimited: boolean;
 }

@@ -20,6 +20,7 @@ export async function POST(
 ) {
   const { id: decisionId } = await context.params;
   let reservedSlot = false;
+  let reservedPlan = "free";
   let userId = "";
 
   // 1. Validate decision ID format
@@ -145,6 +146,7 @@ export async function POST(
       );
     }
     reservedSlot = true;
+    reservedPlan = reservation.plan;
 
     // 10. Normalize replay context
     const normalizedContext = normalizeReplayContext(decision, report, outcome);
@@ -170,7 +172,7 @@ export async function POST(
     // 14. If replay persistence fails -> release slot
     if (saveError || !replayRecord) {
       if (reservedSlot && userId) {
-        await releaseAnalysisSlot(userId);
+        await releaseAnalysisSlot(userId, reservedPlan);
         reservedSlot = false;
       }
       return NextResponse.json(
@@ -194,7 +196,7 @@ export async function POST(
     // 16. If AI execution or setup fails -> release reserved slot
     if (reservedSlot && userId) {
       try {
-        await releaseAnalysisSlot(userId);
+        await releaseAnalysisSlot(userId, reservedPlan);
       } catch {
         // Ignore secondary release errors
       }

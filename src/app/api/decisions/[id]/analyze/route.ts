@@ -16,6 +16,7 @@ export async function POST(
   
   const { id: decisionId } = await context.params;
   let reservedSlot = false;
+  let reservedPlan = "free";
   let userId = "";
 
   try {
@@ -89,6 +90,7 @@ export async function POST(
     }
     console.log(`[AI LATENCY] user-quota-reservation: ${Math.round(performance.now() - t_quota_res_start)}ms (status: success)`);
     reservedSlot = true;
+    reservedPlan = reservation.plan;
 
     // 5. Update status to 'analyzing'
     await updateDecision(decisionId, { status: "analyzing" });
@@ -151,7 +153,7 @@ export async function POST(
     if (saveError) {
       // Rollback usage reservation & status to draft on DB save failure
       if (reservedSlot && userId) {
-        await releaseAnalysisSlot(userId);
+        await releaseAnalysisSlot(userId, reservedPlan);
         reservedSlot = false;
       }
       await updateDecision(decisionId, { status: "draft" });
@@ -227,7 +229,7 @@ export async function POST(
     // Failure rollback: release reserved usage slot & restore decision status to 'draft'
     if (reservedSlot && userId) {
       try {
-        await releaseAnalysisSlot(userId);
+        await releaseAnalysisSlot(userId, reservedPlan);
       } catch {
         // Ignore secondary release errors
       }

@@ -1,4 +1,4 @@
-﻿import { createClient } from "@/lib/supabase/server";
+import { createClient } from "@/lib/supabase/server";
 import { getAdminSupabaseClient } from "@/lib/supabase/admin";
 import {
   PlanConfig,
@@ -227,7 +227,8 @@ export async function reserveAnalysisSlot(
 }
 
 export async function releaseAnalysisSlot(
-  userId: string
+  userId: string,
+  plan: string = "free"
 ): Promise<ReleaseAnalysisResult> {
   const { isAdmin } = await import("@/lib/supabase/admin");
   const isUserAdmin = await isAdmin(userId);
@@ -241,6 +242,7 @@ export async function releaseAnalysisSlot(
 
   const { data, error } = await adminClient.rpc("release_decision_analysis", {
     p_user_id: userId,
+    p_plan: plan,
   });
 
   if (error) {

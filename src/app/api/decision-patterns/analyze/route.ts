@@ -13,6 +13,7 @@ import { checkAiRateLimit } from "@/lib/security/rate-limit";
 
 export async function POST() {
   let reservedSlot = false;
+  let reservedPlan = "free";
   let userId = "";
 
   try {
@@ -113,6 +114,7 @@ export async function POST() {
       );
     }
     reservedSlot = true;
+    reservedPlan = reservation.plan;
 
     // 6. Normalize pattern input dataset
     const normalizedInput = normalizePatternInput(historyResult.decisions);
@@ -143,7 +145,7 @@ export async function POST() {
     // 10. If persistence fails -> release reserved quota slot
     if (saveError || !savedReport) {
       if (reservedSlot && userId) {
-        await releaseAnalysisSlot(userId);
+        await releaseAnalysisSlot(userId, reservedPlan);
         reservedSlot = false;
       }
       return NextResponse.json(
@@ -167,7 +169,7 @@ export async function POST() {
     // 12. If AI execution or setup fails -> release reserved slot
     if (reservedSlot && userId) {
       try {
-        await releaseAnalysisSlot(userId);
+        await releaseAnalysisSlot(userId, reservedPlan);
       } catch {
         // Ignore secondary release errors
       }
