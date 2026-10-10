@@ -27,7 +27,7 @@ export function OutcomeSection({ decisionId, outcome }: OutcomeSectionProps) {
     },
     cancelled: {
       label: "Cancelled",
-      classNames: "border-zinc-700 bg-zinc-800 text-zinc-400",
+      classNames: "border-border bg-muted text-muted-foreground",
     },
   };
 
@@ -49,9 +49,9 @@ export function OutcomeSection({ decisionId, outcome }: OutcomeSectionProps) {
     : null;
 
   return (
-    <section id="outcome-section" className="scroll-mt-20 border-t border-zinc-800/80 pt-12">
-      <div className="rounded-2xl border border-zinc-800 bg-zinc-900/60 p-6 md:p-8 space-y-6">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between border-b border-zinc-800 pb-4">
+    <section id="outcome-section" className="scroll-mt-20 border-t border-border pt-12">
+      <div className="rounded-2xl border border-border bg-card p-6 md:p-8 space-y-6">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between border-b border-border pb-4">
           <div className="space-y-1">
             <div className="flex items-center space-x-3">
               <span className="text-xs font-bold uppercase tracking-wider text-amber-400">
@@ -65,12 +65,12 @@ export function OutcomeSection({ decisionId, outcome }: OutcomeSectionProps) {
                 </span>
               )}
             </div>
-            <h2 className="text-xl font-bold text-white">Real-World Outcome</h2>
+            <h2 className="text-xl font-bold text-foreground">Real-World Outcome</h2>
           </div>
 
           <button
             onClick={() => setIsModalOpen(true)}
-            className="inline-flex items-center justify-center rounded-md bg-white px-4 py-2 text-sm font-semibold text-zinc-950 transition hover:bg-zinc-200"
+            className="w-full sm:w-auto inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground transition hover:bg-primary/90"
           >
             {outcome ? "Edit Outcome" : "Record Outcome"}
           </button>
@@ -79,26 +79,26 @@ export function OutcomeSection({ decisionId, outcome }: OutcomeSectionProps) {
         {outcome ? (
           <div className="space-y-6 text-xs">
             {formattedDate && (
-              <div className="text-zinc-400">
-                Recorded on <strong className="text-zinc-200">{formattedDate}</strong>
+              <div className="text-muted-foreground">
+                Recorded on <strong className="text-foreground">{formattedDate}</strong>
               </div>
             )}
 
             <div className="space-y-2">
-              <h3 className="font-semibold text-zinc-200 uppercase tracking-wider text-xs">
+              <h3 className="font-semibold text-foreground uppercase tracking-wider text-xs">
                 What Actually Happened
               </h3>
-              <div className="rounded-xl border border-zinc-800 bg-zinc-950 p-4 text-zinc-300 whitespace-pre-wrap leading-relaxed">
+              <div className="rounded-xl border border-border bg-background p-4 text-muted-foreground whitespace-pre-wrap leading-relaxed">
                 {actualObj?.what_happened || outcome.outcome_notes || "No detailed outcome notes recorded."}
               </div>
             </div>
 
             {actualObj?.what_surprised_you && (
               <div className="space-y-2">
-                <h3 className="font-semibold text-zinc-200 uppercase tracking-wider text-xs">
+                <h3 className="font-semibold text-foreground uppercase tracking-wider text-xs">
                   What Surprised You
                 </h3>
-                <div className="rounded-xl border border-zinc-800 bg-zinc-950 p-4 text-zinc-300 whitespace-pre-wrap leading-relaxed">
+                <div className="rounded-xl border border-border bg-background p-4 text-muted-foreground whitespace-pre-wrap leading-relaxed">
                   {actualObj.what_surprised_you}
                 </div>
               </div>
@@ -106,7 +106,7 @@ export function OutcomeSection({ decisionId, outcome }: OutcomeSectionProps) {
           </div>
         ) : (
           <div className="flex flex-col items-center justify-center py-6 text-center space-y-4">
-            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-zinc-800 text-zinc-400">
+            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-muted text-muted-foreground">
               <svg className="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path
                   strokeLinecap="round"
@@ -117,14 +117,14 @@ export function OutcomeSection({ decisionId, outcome }: OutcomeSectionProps) {
               </svg>
             </div>
             <div className="space-y-1 max-w-md">
-              <h3 className="text-base font-bold text-white">No outcome recorded yet</h3>
-              <p className="text-sm text-zinc-400 leading-relaxed">
+              <h3 className="text-base font-bold text-foreground">No outcome recorded yet</h3>
+              <p className="text-sm text-muted-foreground leading-relaxed">
                 This decision has been analyzed by Auvora, but no real-world outcome has been recorded yet. Documenting what actually happened helps build your decision history.
               </p>
             </div>
             <button
               onClick={() => setIsModalOpen(true)}
-              className="rounded-md bg-white px-4 py-2 text-sm font-semibold text-zinc-950 transition hover:bg-zinc-200"
+              className="w-full sm:w-auto rounded-md bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground transition hover:bg-primary/90"
             >
               Record Outcome Now
             </button>

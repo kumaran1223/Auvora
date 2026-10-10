@@ -3,6 +3,9 @@
 import { useState } from "react";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 
 export default function ForgotPasswordPage() {
   const [email, setEmail] = useState("");
@@ -49,52 +52,53 @@ export default function ForgotPasswordPage() {
   };
 
   return (
-    <main className="flex min-h-screen items-center justify-center p-6 bg-zinc-950 text-zinc-100">
-      <div className="w-full max-w-md space-y-6 rounded-xl border border-zinc-800 bg-zinc-900/60 p-8 shadow-xl">
+    <main className="flex min-h-screen items-center justify-center p-6 bg-background text-foreground animate-in fade-in duration-500 motion-reduce:transition-none motion-reduce:animate-none">
+      <div className="w-full max-w-md space-y-6 rounded-2xl border border-border bg-card p-8 shadow-xl">
         <div className="space-y-2 text-center">
-          <h1 className="text-2xl font-bold tracking-tight text-white">Reset your password</h1>
-          <p className="text-sm text-zinc-400">Enter your email and we&apos;ll send you a secure password reset link.</p>
+          <h1 className="text-2xl font-bold tracking-tight text-foreground">Reset your password</h1>
+          <p className="text-sm text-muted-foreground">Enter your email and we&apos;ll send you a secure password reset link.</p>
         </div>
 
         {status === "error" && message && (
-          <div className="rounded-md border border-red-900/50 bg-red-950/40 p-3 text-sm text-red-400">
+          <div className="rounded-md border border-destructive/50 bg-destructive/10 p-3 text-sm text-destructive animate-in fade-in slide-in-from-top-2 duration-300">
             {message}
           </div>
         )}
 
         {status === "success" && message && (
-          <div className="rounded-md border border-emerald-900/50 bg-emerald-950/40 p-3 text-sm text-emerald-400">
+          <div className="rounded-md border border-emerald-900/50 bg-emerald-950/40 p-3 text-sm text-emerald-400 animate-in fade-in slide-in-from-top-2 duration-300">
             {message}
           </div>
         )}
 
         <form onSubmit={handleSubmit} className="space-y-4">
-          <div className="space-y-1">
-            <label className="text-sm font-medium text-zinc-300" htmlFor="email">
-              Email address
-            </label>
-            <input
+          <div className="space-y-1.5">
+            <Label htmlFor="email">Email address</Label>
+            <Input
               id="email"
               type="email"
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="you@example.com"
-              className="w-full rounded-md border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm text-zinc-100 placeholder-zinc-500 focus:border-zinc-500 focus:outline-none focus:ring-1 focus:ring-zinc-500"
             />
           </div>
 
-          <button
-            type="submit"
-            disabled={status === "loading" || status === "success"}
-            className="w-full rounded-md bg-white px-4 py-2 text-sm font-medium text-zinc-950 transition hover:bg-zinc-200 focus:outline-none focus:ring-2 focus:ring-zinc-400 disabled:opacity-50"
-          >
-            {status === "loading" ? "Sending..." : "Send reset link"}
-          </button>
+          <div className="pt-2">
+            <Button
+              type="submit"
+              className="w-full"
+              size="lg"
+              disabled={status === "success"}
+              isLoading={status === "loading"}
+            >
+              Send reset link
+            </Button>
+          </div>
         </form>
 
-        <div className="text-center text-sm text-zinc-400">
-          <Link href="/login" className="font-medium text-zinc-200 underline hover:text-white">
+        <div className="text-center text-sm text-muted-foreground">
+          <Link href="/login" className="font-medium text-foreground hover:underline">
             Back to sign in
           </Link>
         </div>

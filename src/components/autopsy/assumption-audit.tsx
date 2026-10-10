@@ -29,24 +29,24 @@ export function AssumptionAudit({ assumptionResults }: AssumptionAuditProps) {
   }
 
   return (
-    <div className="space-y-4 pt-4 border-t border-zinc-800">
+    <div className="space-y-4 pt-4 border-t border-border">
       <div className="space-y-1">
-        <h3 className="text-sm font-semibold uppercase tracking-wider text-zinc-300">
+        <h3 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
           Assumption Audit
         </h3>
-        <p className="text-base text-zinc-400">
+        <p className="text-base text-muted-foreground">
           Which assumptions held up—and which did not?
         </p>
       </div>
 
-      <div className="divide-y divide-zinc-800/60 rounded-xl border border-zinc-800 bg-zinc-950/60">
+      <div className="divide-y divide-border/60 rounded-xl border border-border bg-background/60">
         {assumptionResults.map((item, idx) => {
           const badge = BADGE_MAP[item.result] || BADGE_MAP["inconclusive"]!;
 
           return (
             <div key={idx} className="p-4 space-y-2">
               <div className="flex items-start justify-between gap-3">
-                <span className="text-sm font-semibold text-zinc-200 leading-snug">
+                <span className="text-sm font-semibold text-foreground leading-snug">
                   &quot;{item.original_statement}&quot;
                 </span>
                 <span
@@ -55,7 +55,7 @@ export function AssumptionAudit({ assumptionResults }: AssumptionAuditProps) {
                   {badge.label}
                 </span>
               </div>
-              <p className="text-base text-zinc-400 leading-relaxed">{item.explanation}</p>
+              <p className="text-base text-muted-foreground leading-relaxed">{item.explanation}</p>
             </div>
           );
         })}

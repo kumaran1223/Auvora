@@ -4,7 +4,7 @@ import { useState, useMemo } from "react";
 import Link from "next/link";
 import type { DecisionWithMeta } from "@/lib/db/decisions";
 import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 
 interface DecisionHistoryProps {
   decisions: DecisionWithMeta[];
@@ -193,7 +193,7 @@ export function DecisionHistory({ decisions }: DecisionHistoryProps) {
           </div>
           <Link
             href="/decisions/new"
-            className="inline-flex items-center justify-center rounded-md bg-primary px-5 py-2.5 text-sm font-bold text-primary-foreground transition-all duration-200 hover:bg-primary/90 hover:scale-[1.02] focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:ring-offset-background active:scale-95 motion-reduce:transition-none motion-reduce:transform-none"
+            className={buttonVariants({ variant: "default" })}
           >
             + Stress-test your first decision
           </Link>
@@ -205,17 +205,17 @@ export function DecisionHistory({ decisions }: DecisionHistoryProps) {
             Try adjusting your search terms or filters to find what you&apos;re looking for.
           </p>
           {(searchTerm || statusFilter !== "all" || outcomeFilter !== "all") && (
-            <button
+            <Button
+              variant="link"
               onClick={() => {
                 setSearchTerm("");
                 setStatusFilter("all");
                 setOutcomeFilter("all");
                 setCurrentPage(1);
               }}
-              className="text-sm font-semibold text-primary transition-colors duration-200 hover:text-primary/80 hover:underline focus:outline-none focus:ring-2 focus:ring-ring rounded-sm motion-reduce:transition-none"
             >
               Clear filters & reset view
-            </button>
+            </Button>
           )}
         </div>
       ) : (
@@ -281,7 +281,7 @@ export function DecisionHistory({ decisions }: DecisionHistoryProps) {
                 <div className="flex items-center shrink-0">
                   <Link
                     href={`/decisions/${decision.id}`}
-                    className="inline-flex w-full sm:w-auto items-center justify-center rounded-md border border-input bg-background px-3 py-1.5 text-sm font-medium text-foreground transition-all duration-200 hover:bg-accent hover:text-accent-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 active:scale-95 motion-reduce:transition-none motion-reduce:transform-none"
+                    className={buttonVariants({ variant: "outline", size: "sm", className: "w-full sm:w-auto" })}
                   >
                     Open Decision →
                   </Link>

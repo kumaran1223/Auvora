@@ -28,8 +28,8 @@ export function ScenarioAnalysis({ report }: ScenarioAnalysisProps) {
   return (
     <section id="scenarios" className="scroll-mt-24 space-y-6">
       <div className="space-y-1">
-        <h2 className="text-2xl font-bold tracking-tight text-white">Three Possible Paths</h2>
-        <p className="text-base text-zinc-400">
+        <h2 className="text-2xl font-bold tracking-tight text-foreground">Three Possible Paths</h2>
+        <p className="text-base text-muted-foreground">
           Planning scenarios (Best, Most Likely, Worst). Note: Probabilities represent planning estimates, not guaranteed predictions.
         </p>
       </div>
@@ -38,8 +38,8 @@ export function ScenarioAnalysis({ report }: ScenarioAnalysisProps) {
         {scenarios.map((sc, idx) => {
           const cfg = typeConfig[sc.type] || {
             label: sc.type,
-            headerStyle: "border-zinc-800 bg-zinc-900",
-            badgeStyle: "border-zinc-700 bg-zinc-800 text-zinc-300",
+            headerStyle: "border-border bg-card",
+            badgeStyle: "border-border bg-muted text-muted-foreground",
           };
 
           return (
@@ -52,24 +52,24 @@ export function ScenarioAnalysis({ report }: ScenarioAnalysisProps) {
                   <span className={`rounded border px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider ${cfg.badgeStyle}`}>
                     {cfg.label}
                   </span>
-                  <span className="text-sm font-semibold text-zinc-300">
-                    Prob: <strong className="text-white">{sc.probability}%</strong>
+                  <span className="text-sm font-semibold text-muted-foreground">
+                    Prob: <strong className="text-foreground">{sc.probability}%</strong>
                   </span>
                 </div>
 
-                <h3 className="text-sm font-bold text-white leading-snug">{sc.title}</h3>
-                <p className="text-base text-zinc-300 leading-relaxed">{sc.description}</p>
+                <h3 className="text-sm font-bold text-foreground leading-snug">{sc.title}</h3>
+                <p className="text-base text-muted-foreground leading-relaxed">{sc.description}</p>
 
-                <div className="space-y-2 pt-2 border-t border-zinc-800/80 text-sm">
+                <div className="space-y-2 pt-2 border-t border-border/80 text-sm">
                   <div>
-                    <span className="font-semibold text-zinc-400">Impact:</span>
-                    <p className="text-zinc-200">{sc.impact}</p>
+                    <span className="font-semibold text-muted-foreground">Impact:</span>
+                    <p className="text-foreground">{sc.impact}</p>
                   </div>
 
                   {sc.triggers && sc.triggers.length > 0 && (
                     <div>
                       <span className="font-semibold text-amber-400">Triggers:</span>
-                      <ul className="list-disc list-inside text-zinc-300 space-y-0.5">
+                      <ul className="list-disc list-inside text-muted-foreground space-y-0.5">
                         {sc.triggers.map((t, i) => (
                           <li key={i}>{t}</li>
                         ))}
@@ -80,7 +80,7 @@ export function ScenarioAnalysis({ report }: ScenarioAnalysisProps) {
                   {sc.early_signals && sc.early_signals.length > 0 && (
                     <div>
                       <span className="font-semibold text-blue-400">Early Signals:</span>
-                      <ul className="list-disc list-inside text-zinc-300 space-y-0.5">
+                      <ul className="list-disc list-inside text-muted-foreground space-y-0.5">
                         {sc.early_signals.map((s, i) => (
                           <li key={i}>{s}</li>
                         ))}
@@ -90,9 +90,9 @@ export function ScenarioAnalysis({ report }: ScenarioAnalysisProps) {
                 </div>
               </div>
 
-              <div className="rounded-lg border border-zinc-800 bg-zinc-950/60 p-3 text-sm space-y-1">
+              <div className="rounded-lg border border-border bg-muted/60 p-3 text-sm space-y-1">
                 <span className="font-semibold text-emerald-400">Planned Response:</span>
-                <p className="text-zinc-300">{sc.response}</p>
+                <p className="text-muted-foreground">{sc.response}</p>
               </div>
             </div>
           );

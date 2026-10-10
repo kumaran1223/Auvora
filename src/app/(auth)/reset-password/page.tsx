@@ -1,8 +1,11 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
+import Link from "next/link";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 
 const IconEye = ({ className }: { className?: string }) => (
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
@@ -97,25 +100,22 @@ export default function ResetPasswordPage() {
 
   if (status === "initializing") {
     return (
-      <main className="flex min-h-screen items-center justify-center p-6 bg-zinc-950 text-zinc-100">
-        <div className="text-sm text-zinc-400">Verifying secure session...</div>
+      <main className="flex min-h-screen items-center justify-center p-6 bg-background text-foreground">
+        <div className="text-sm text-muted-foreground animate-pulse">Verifying secure session...</div>
       </main>
     );
   }
 
   if (status === "invalid") {
     return (
-      <main className="flex min-h-screen items-center justify-center p-6 bg-zinc-950 text-zinc-100">
-        <div className="w-full max-w-md space-y-6 rounded-xl border border-zinc-800 bg-zinc-900/60 p-8 shadow-xl text-center">
+      <main className="flex min-h-screen items-center justify-center p-6 bg-background text-foreground animate-in fade-in duration-500 motion-reduce:transition-none motion-reduce:animate-none">
+        <div className="w-full max-w-md space-y-6 rounded-2xl border border-border bg-card p-8 shadow-xl text-center">
           <div className="space-y-2">
-            <h1 className="text-2xl font-bold tracking-tight text-white">Invalid Link</h1>
-            <p className="text-sm text-zinc-400">Your password reset link is invalid or has expired.</p>
+            <h1 className="text-2xl font-bold tracking-tight text-foreground">Invalid Link</h1>
+            <p className="text-sm text-muted-foreground">Your password reset link is invalid or has expired.</p>
           </div>
-          <Link
-            href="/forgot-password"
-            className="block w-full rounded-md bg-white px-4 py-2 text-sm font-medium text-zinc-950 transition hover:bg-zinc-200 focus:outline-none focus:ring-2 focus:ring-zinc-400"
-          >
-            Request a new reset link
+          <Link href="/forgot-password">
+            <Button className="w-full" size="lg">Request a new reset link</Button>
           </Link>
         </div>
       </main>
@@ -124,17 +124,14 @@ export default function ResetPasswordPage() {
 
   if (status === "success") {
     return (
-      <main className="flex min-h-screen items-center justify-center p-6 bg-zinc-950 text-zinc-100">
-        <div className="w-full max-w-md space-y-6 rounded-xl border border-zinc-800 bg-zinc-900/60 p-8 shadow-xl text-center">
+      <main className="flex min-h-screen items-center justify-center p-6 bg-background text-foreground animate-in fade-in duration-500 motion-reduce:transition-none motion-reduce:animate-none">
+        <div className="w-full max-w-md space-y-6 rounded-2xl border border-border bg-card p-8 shadow-xl text-center">
           <div className="space-y-2">
-            <h1 className="text-2xl font-bold tracking-tight text-white">Password updated</h1>
-            <p className="text-sm text-zinc-400">Your password has been updated.</p>
+            <h1 className="text-2xl font-bold tracking-tight text-foreground">Password updated</h1>
+            <p className="text-sm text-muted-foreground">Your password has been updated.</p>
           </div>
-          <Link
-            href="/login"
-            className="block w-full rounded-md bg-white px-4 py-2 text-sm font-medium text-zinc-950 transition hover:bg-zinc-200 focus:outline-none focus:ring-2 focus:ring-zinc-400"
-          >
-            Continue to sign in
+          <Link href="/login">
+            <Button className="w-full" size="lg">Continue to sign in</Button>
           </Link>
         </div>
       </main>
@@ -142,38 +139,36 @@ export default function ResetPasswordPage() {
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center p-6 bg-zinc-950 text-zinc-100">
-      <div className="w-full max-w-md space-y-6 rounded-xl border border-zinc-800 bg-zinc-900/60 p-8 shadow-xl">
+    <main className="flex min-h-screen items-center justify-center p-6 bg-background text-foreground animate-in fade-in slide-in-from-bottom-4 duration-500 motion-reduce:transition-none motion-reduce:animate-none">
+      <div className="w-full max-w-md space-y-6 rounded-2xl border border-border bg-card p-8 shadow-xl">
         <div className="space-y-2 text-center">
-          <h1 className="text-2xl font-bold tracking-tight text-white">Reset Password</h1>
-          <p className="text-sm text-zinc-400">Please enter your new password below.</p>
+          <h1 className="text-2xl font-bold tracking-tight text-foreground">Reset Password</h1>
+          <p className="text-sm text-muted-foreground">Please enter your new password below.</p>
         </div>
 
         {status === "error" && message && (
-          <div className="rounded-md border border-red-900/50 bg-red-950/40 p-3 text-sm text-red-400">
+          <div className="rounded-md border border-destructive/50 bg-destructive/10 p-3 text-sm text-destructive animate-in fade-in slide-in-from-top-2 duration-300">
             {message}
           </div>
         )}
 
         <form onSubmit={handleSubmit} className="space-y-4">
-          <div className="space-y-1">
-            <label className="text-sm font-medium text-zinc-300" htmlFor="password">
-              New password
-            </label>
+          <div className="space-y-1.5">
+            <Label htmlFor="password">New password</Label>
             <div className="relative">
-              <input
+              <Input
                 id="password"
                 type={showPassword ? "text" : "password"}
                 required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="********"
-                className="w-full rounded-md border border-zinc-800 bg-zinc-950 px-3 py-2 pr-10 text-sm text-zinc-100 placeholder-zinc-500 focus:border-zinc-500 focus:outline-none focus:ring-1 focus:ring-zinc-500"
+                className="pr-10"
               />
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
-                className="absolute inset-y-0 right-0 flex items-center pr-3 text-zinc-400 hover:text-zinc-300"
+                className="absolute inset-y-0 right-0 flex items-center pr-3 text-muted-foreground hover:text-foreground"
                 aria-label={showPassword ? "Hide password" : "Show password"}
               >
                 {showPassword ? <IconEyeOff className="h-4 w-4" /> : <IconEye className="h-4 w-4" />}
@@ -181,24 +176,22 @@ export default function ResetPasswordPage() {
             </div>
           </div>
 
-          <div className="space-y-1">
-            <label className="text-sm font-medium text-zinc-300" htmlFor="confirmPassword">
-              Confirm new password
-            </label>
+          <div className="space-y-1.5">
+            <Label htmlFor="confirmPassword">Confirm new password</Label>
             <div className="relative">
-              <input
+              <Input
                 id="confirmPassword"
                 type={showConfirmPassword ? "text" : "password"}
                 required
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 placeholder="********"
-                className="w-full rounded-md border border-zinc-800 bg-zinc-950 px-3 py-2 pr-10 text-sm text-zinc-100 placeholder-zinc-500 focus:border-zinc-500 focus:outline-none focus:ring-1 focus:ring-zinc-500"
+                className="pr-10"
               />
               <button
                 type="button"
                 onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                className="absolute inset-y-0 right-0 flex items-center pr-3 text-zinc-400 hover:text-zinc-300"
+                className="absolute inset-y-0 right-0 flex items-center pr-3 text-muted-foreground hover:text-foreground"
                 aria-label={showConfirmPassword ? "Hide password" : "Show password"}
               >
                 {showConfirmPassword ? <IconEyeOff className="h-4 w-4" /> : <IconEye className="h-4 w-4" />}
@@ -206,13 +199,16 @@ export default function ResetPasswordPage() {
             </div>
           </div>
 
-          <button
-            type="submit"
-            disabled={status === "loading"}
-            className="w-full rounded-md bg-white px-4 py-2 text-sm font-medium text-zinc-950 transition hover:bg-zinc-200 focus:outline-none focus:ring-2 focus:ring-zinc-400 disabled:opacity-50"
-          >
-            {status === "loading" ? "Updating..." : "Update password"}
-          </button>
+          <div className="pt-2">
+            <Button
+              type="submit"
+              className="w-full"
+              size="lg"
+              isLoading={status === "loading"}
+            >
+              Update password
+            </Button>
+          </div>
         </form>
       </div>
     </main>

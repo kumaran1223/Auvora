@@ -163,9 +163,13 @@ export function OnboardingForm() {
 
   return (
     <div className="space-y-8 rounded-2xl border border-border bg-card p-6 sm:p-10 shadow-2xl transition-all duration-300">
-      <div className="flex items-center justify-between border-b border-border pb-6 transition-opacity duration-300">
-        <div className="text-sm font-semibold uppercase tracking-wider text-primary">
-          Step {step} of 6
+      <div className="space-y-3 border-b border-border pb-6 transition-opacity duration-300">
+        <div className="flex items-center justify-between text-sm font-semibold uppercase tracking-wider text-primary">
+          <span>Step {step} of 6</span>
+          <span className="text-muted-foreground">{Math.round((step / 6) * 100)}%</span>
+        </div>
+        <div className="h-2 w-full overflow-hidden rounded-full bg-secondary" role="progressbar" aria-valuenow={(step / 6) * 100} aria-valuemin={0} aria-valuemax={100}>
+          <div className="h-full bg-primary transition-all duration-500 ease-in-out" style={{ width: `${(step / 6) * 100}%` }} />
         </div>
       </div>
 
@@ -213,7 +217,7 @@ export function OnboardingForm() {
                 <button
                   key={option}
                   onClick={() => toggleSelection(goals, option, setGoals)}
-                  className={"flex items-center justify-between rounded-xl border p-4 text-left transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-ring " + (goals.includes(option) ? "border-primary bg-primary/10 text-foreground" : "border-border bg-transparent hover:bg-accent text-muted-foreground")}
+                  className={"flex items-center justify-between rounded-xl border p-4 text-left transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-ring active:scale-[0.98] motion-reduce:transition-none motion-reduce:transform-none " + (goals.includes(option) ? "border-primary bg-primary/10 text-foreground" : "border-border bg-transparent hover:bg-accent text-muted-foreground")}
                 >
                   <span className="text-base font-medium">{option}</span>
                   {goals.includes(option) && <CheckIcon className="h-5 w-5 text-primary" />}
@@ -234,7 +238,7 @@ export function OnboardingForm() {
                 <button
                   key={option}
                   onClick={() => toggleSelection(priorities, option, setPriorities)}
-                  className={"flex items-center justify-between rounded-xl border p-4 text-left transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-ring " + (priorities.includes(option) ? "border-primary bg-primary/10 text-foreground" : "border-border bg-transparent hover:bg-accent text-muted-foreground")}
+                  className={"flex items-center justify-between rounded-xl border p-4 text-left transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-ring active:scale-[0.98] motion-reduce:transition-none motion-reduce:transform-none " + (priorities.includes(option) ? "border-primary bg-primary/10 text-foreground" : "border-border bg-transparent hover:bg-accent text-muted-foreground")}
                 >
                   <span className="text-base font-medium">{option}</span>
                   {priorities.includes(option) && <CheckIcon className="h-5 w-5 text-primary" />}
@@ -295,7 +299,7 @@ export function OnboardingForm() {
                 <button
                   key={option}
                   onClick={() => setDiscoverySource(option)}
-                  className={"flex items-center justify-between rounded-xl border p-4 text-left transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-ring " + (discoverySource === option ? "border-primary bg-primary/10 text-foreground" : "border-border bg-transparent hover:bg-accent text-muted-foreground")}
+                  className={"flex items-center justify-between rounded-xl border p-4 text-left transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-ring active:scale-[0.98] motion-reduce:transition-none motion-reduce:transform-none " + (discoverySource === option ? "border-primary bg-primary/10 text-foreground" : "border-border bg-transparent hover:bg-accent text-muted-foreground")}
                 >
                   <span className="text-base font-medium">{option}</span>
                   {discoverySource === option && <CheckIcon className="h-5 w-5 text-primary" />}
@@ -315,7 +319,7 @@ export function OnboardingForm() {
                 <button
                   key={option}
                   onClick={() => setUpgradeInterest(option)}
-                  className={"flex items-center justify-between rounded-xl border p-4 text-left transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-ring " + (upgradeInterest === option ? "border-primary bg-primary/10 text-foreground" : "border-border bg-transparent hover:bg-accent text-muted-foreground")}
+                  className={"flex items-center justify-between rounded-xl border p-4 text-left transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-ring active:scale-[0.98] motion-reduce:transition-none motion-reduce:transform-none " + (upgradeInterest === option ? "border-primary bg-primary/10 text-foreground" : "border-border bg-transparent hover:bg-accent text-muted-foreground")}
                 >
                   <span className="text-base font-medium">{option}</span>
                   {upgradeInterest === option && <CheckIcon className="h-5 w-5 text-primary" />}
@@ -343,8 +347,8 @@ export function OnboardingForm() {
               Continue
             </Button>
           ) : (
-            <Button onClick={handleSubmit} disabled={loading}>
-              {loading ? "Saving..." : "Enter Auvora"}
+            <Button onClick={handleSubmit} isLoading={loading}>
+              Enter Auvora
             </Button>
           )}
         </div>

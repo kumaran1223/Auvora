@@ -172,8 +172,8 @@ export default function LoginPage() {
               </div>
 
               <div className="pt-2">
-                <Button type="submit" className="w-full" size="lg" disabled={loading}>
-                  {loading ? "Signing in..." : "Sign in"}
+                <Button type="submit" className="w-full" size="lg" isLoading={loading}>
+                  Sign in
                 </Button>
               </div>
             </form>

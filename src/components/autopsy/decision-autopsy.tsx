@@ -15,6 +15,7 @@ import { AutopsyOutcome } from "./autopsy-outcome";
 import { ReplayStaleState } from "./replay-stale-state";
 import { ReplayAgainDialog } from "./replay-again-dialog";
 import { OutcomeModal } from "@/components/decisions/outcome-modal";
+import { Button } from "@/components/ui/button";
 
 interface DecisionAutopsyProps {
   decisionId: string;
@@ -100,8 +101,8 @@ export function DecisionAutopsy({
   };
 
   return (
-    <section id="decision-autopsy" className="scroll-mt-20 border-t border-zinc-800/80 pt-12">
-      <div className="rounded-2xl border border-zinc-800 bg-zinc-900/60 p-6 md:p-8 space-y-8">
+    <section id="decision-autopsy" className="scroll-mt-20 border-t border-border pt-12">
+      <div className="rounded-2xl border border-border bg-card p-6 md:p-8 space-y-8">
         {/* Replay Confirmation Modal */}
         <ReplayAgainDialog
           isOpen={isConfirmOpen}
@@ -141,28 +142,28 @@ export function DecisionAutopsy({
         {/* STATE A: No Outcome Recorded */}
         {!outcome ? (
           <div className="flex flex-col items-center justify-center py-8 text-center space-y-4 max-w-md mx-auto">
-            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-zinc-800 text-zinc-400 font-bold text-sm">
+            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-muted text-muted-foreground font-bold text-sm">
               ?
             </div>
             <div className="space-y-1.5">
               <span className="text-xs font-bold uppercase tracking-wider text-blue-400">
                 DECISION AUTOPSY
               </span>
-              <h3 className="text-lg font-bold text-white">Record what happened</h3>
-              <p className="text-xs text-zinc-400 leading-relaxed">
+              <h3 className="text-lg font-bold text-foreground">Record what happened</h3>
+              <p className="text-xs text-muted-foreground leading-relaxed">
                 Record what happened before Auvora can compare the decision with reality and audit
                 predictions against what actually occurred.
               </p>
             </div>
 
-            <div className="pt-2">
-              <button
+            <div className="pt-2 w-full sm:w-auto">
+              <Button
                 type="button"
                 onClick={() => setIsOutcomeModalOpen(true)}
-                className="rounded-md bg-white px-4 py-2 text-xs font-semibold text-zinc-950 transition hover:bg-zinc-200"
+                className="w-full sm:w-auto"
               >
                 Record Outcome
-              </button>
+              </Button>
             </div>
           </div>
         ) : /* STATE B: Outcome Exists, No Replay Generated Yet */
@@ -172,23 +173,24 @@ export function DecisionAutopsy({
               <span className="text-xs font-bold uppercase tracking-wider text-blue-400">
                 DECISION AUTOPSY
               </span>
-              <h3 className="text-lg font-bold text-white">
+              <h3 className="text-lg font-bold text-foreground">
                 Compare predictions against reality
               </h3>
-              <p className="text-xs text-zinc-400 leading-relaxed">
+              <p className="text-xs text-muted-foreground leading-relaxed">
                 The outcome is recorded. Generate a Decision Replay to compare what Auvora expected
                 with what actually happened.
               </p>
             </div>
 
-            <button
+            <Button
               type="button"
               onClick={handleOpenConfirmDialog}
-              disabled={isLoading || !hasReport || status !== "completed"}
-              className="inline-flex items-center justify-center rounded-md bg-white px-5 py-2.5 text-xs font-semibold text-zinc-950 transition hover:bg-zinc-200 disabled:opacity-50"
+              disabled={!hasReport || status !== "completed"}
+              isLoading={isLoading}
+              className="w-full sm:w-auto"
             >
               {isLoading ? "Generating Decision Replay..." : "Generate Decision Replay"}
-            </button>
+            </Button>
 
             {!hasReport && (
               <p className="text-[11px] text-amber-400">

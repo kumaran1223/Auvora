@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { UserUsageSummary } from "@/lib/entitlements/types";
+import { buttonVariants } from "@/components/ui/button";
 
 interface UsageCardProps {
   usage: UserUsageSummary;
@@ -46,7 +47,7 @@ export function UsageCard({ usage }: UsageCardProps) {
         {!usage.isUnlimited && (
           <Link
             href="/pricing"
-            className="inline-flex items-center justify-center rounded-md border border-border bg-transparent px-3 py-1.5 text-sm font-medium text-foreground transition-all duration-200 hover:bg-accent hover:text-accent-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:ring-offset-background active:scale-95 motion-reduce:transition-none motion-reduce:transform-none"
+            className={buttonVariants({ variant: "outline", size: "sm" })}
           >
             {usage.plan === "business" ? "Manage Subscription" : "Upgrade Plan →"}
           </Link>

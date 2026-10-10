@@ -19,7 +19,7 @@ const BADGE_MAP: Record<string, { label: string; style: string }> = {
   },
   no: {
     label: "Did Not Materialize",
-    style: "bg-zinc-800 text-zinc-300 border-zinc-700",
+    style: "bg-muted text-muted-foreground border-border",
   },
   inconclusive: {
     label: "Inconclusive",
@@ -33,24 +33,24 @@ export function RiskAudit({ riskResults }: RiskAuditProps) {
   }
 
   return (
-    <div className="space-y-4 pt-4 border-t border-zinc-800">
+    <div className="space-y-4 pt-4 border-t border-border">
       <div className="space-y-1">
-        <h3 className="text-sm font-semibold uppercase tracking-wider text-zinc-300">
+        <h3 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
           Risk Audit
         </h3>
-        <p className="text-base text-zinc-400">
+        <p className="text-base text-muted-foreground">
           Which risks materialized in reality?
         </p>
       </div>
 
-      <div className="divide-y divide-zinc-800/60 rounded-xl border border-zinc-800 bg-zinc-950/60">
+      <div className="divide-y divide-border/60 rounded-xl border border-border bg-background/60">
         {riskResults.map((item, idx) => {
           const badge = BADGE_MAP[item.materialized] || BADGE_MAP["inconclusive"]!;
 
           return (
             <div key={idx} className="p-4 space-y-2">
               <div className="flex items-start justify-between gap-3">
-                <span className="text-sm font-semibold text-zinc-200 leading-snug">
+                <span className="text-sm font-semibold text-foreground leading-snug">
                   {item.risk_title}
                 </span>
                 <span
@@ -59,7 +59,7 @@ export function RiskAudit({ riskResults }: RiskAuditProps) {
                   {badge.label}
                 </span>
               </div>
-              <p className="text-base text-zinc-400 leading-relaxed">{item.explanation}</p>
+              <p className="text-base text-muted-foreground leading-relaxed">{item.explanation}</p>
             </div>
           );
         })}

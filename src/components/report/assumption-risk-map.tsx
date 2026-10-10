@@ -15,7 +15,7 @@ export function AssumptionRiskMap({ report }: AssumptionRiskMapProps) {
   };
 
   const impactStyles: Record<string, string> = {
-    low: "text-zinc-400 border-zinc-700 bg-zinc-800",
+    low: "text-muted-foreground border-border bg-muted",
     medium: "text-amber-400 border-amber-500/30 bg-amber-500/10",
     high: "text-orange-400 border-orange-500/30 bg-orange-500/10",
     critical: "text-red-400 border-red-500/40 bg-red-500/20 font-bold",
@@ -24,8 +24,8 @@ export function AssumptionRiskMap({ report }: AssumptionRiskMapProps) {
   return (
     <section id="assumptions" className="scroll-mt-24 space-y-6">
       <div className="space-y-1">
-        <h2 className="text-2xl font-bold tracking-tight text-white">Assumption Risk Map</h2>
-        <p className="text-base text-zinc-400">
+        <h2 className="text-2xl font-bold tracking-tight text-foreground">Assumption Risk Map</h2>
+        <p className="text-base text-muted-foreground">
           Every major decision depends on assumptions. Auvora identifies which ones could change the outcome.
         </p>
       </div>
@@ -36,16 +36,16 @@ export function AssumptionRiskMap({ report }: AssumptionRiskMapProps) {
             (item.impact === "critical" || item.impact === "high") && item.confidence < 60;
           const classInfo = classificationLabels[item.classification] || {
             label: item.classification,
-            style: "bg-zinc-800 text-zinc-300 border-zinc-700",
+            style: "bg-muted text-foreground border-border",
           };
 
           return (
             <div
               key={item.id}
-              className={`rounded-xl border p-5 space-y-3 transition ${
+              className={`rounded-xl border p-5 space-y-3 hover:-translate-y-[2px] hover:shadow-lg active:scale-[0.99] transition-all duration-300 motion-reduce:transition-none motion-reduce:transform-none ${
                 isHighPriority
                   ? "border-red-500/50 bg-red-950/20 shadow-md ring-1 ring-red-500/30"
-                  : "border-zinc-800 bg-zinc-900/50 hover:bg-zinc-900/80"
+                  : "border-border bg-card hover:bg-accent/50"
               }`}
             >
               {/* Header Badges */}
@@ -55,7 +55,7 @@ export function AssumptionRiskMap({ report }: AssumptionRiskMapProps) {
                 </span>
 
                 <div className="flex items-center space-x-2 text-sm">
-                  <span className="text-zinc-400">Confidence: <strong className="text-white">{item.confidence}%</strong></span>
+                  <span className="text-muted-foreground">Confidence: <strong className="text-foreground">{item.confidence}%</strong></span>
                   <span className={`rounded border px-2 py-0.5 uppercase tracking-wide text-[10px] ${impactStyles[item.impact] || ""}`}>
                     {item.impact}
                   </span>
@@ -63,20 +63,20 @@ export function AssumptionRiskMap({ report }: AssumptionRiskMapProps) {
               </div>
 
               {/* Statement */}
-              <h3 className="text-sm font-semibold text-white leading-snug">
+              <h3 className="text-sm font-semibold text-foreground leading-snug">
                 {item.statement}
               </h3>
 
               {/* Why it matters */}
               <div className="space-y-1 text-sm">
-                <span className="font-semibold text-zinc-400">Why it matters:</span>
-                <p className="text-zinc-300">{item.why_it_matters}</p>
+                <span className="font-semibold text-muted-foreground">Why it matters:</span>
+                <p className="text-muted-foreground">{item.why_it_matters}</p>
               </div>
 
               {/* Verification Action */}
-              <div className="rounded-lg border border-zinc-800 bg-zinc-950/60 p-3 text-sm space-y-1">
+              <div className="rounded-lg border border-border bg-muted/30 p-3 text-sm space-y-1">
                 <span className="font-semibold text-amber-400">Verify before committing:</span>
-                <p className="text-zinc-300">{item.verification_action}</p>
+                <p className="text-muted-foreground">{item.verification_action}</p>
               </div>
             </div>
           );

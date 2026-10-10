@@ -6,18 +6,18 @@ export function StrategicLessons({ lessonsLearned }: StrategicLessonsProps) {
   const hasLessons = lessonsLearned && lessonsLearned.length > 0;
 
   return (
-    <div className="space-y-6 pt-4 border-t border-zinc-800">
+    <div className="space-y-6 pt-4 border-t border-border">
       {/* Lessons Learned */}
       <div className="space-y-3">
-        <h3 className="text-sm font-semibold uppercase tracking-wider text-zinc-300">
+        <h3 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
           Strategic Lessons Learned
         </h3>
 
         {hasLessons ? (
-          <div className="rounded-xl border border-zinc-800 bg-zinc-950 p-5 space-y-3">
+          <div className="rounded-xl border border-border bg-background p-5 space-y-3">
             <ul className="space-y-2.5">
               {lessonsLearned.map((lesson, idx) => (
-                <li key={idx} className="flex items-start gap-3 text-sm text-zinc-200 leading-relaxed">
+                <li key={idx} className="flex items-start gap-3 text-sm text-foreground leading-relaxed">
                   <span className="text-amber-400 font-bold shrink-0 mt-0.5">&bull;</span>
                   <span>{lesson}</span>
                 </li>
@@ -25,7 +25,7 @@ export function StrategicLessons({ lessonsLearned }: StrategicLessonsProps) {
             </ul>
           </div>
         ) : (
-          <div className="rounded-xl border border-zinc-800 bg-zinc-950/60 p-6 text-sm text-zinc-400 italic">
+          <div className="rounded-xl border border-border bg-background/60 p-6 text-sm text-muted-foreground italic">
             No strategic lessons were identified from the available evidence.
           </div>
         )}
@@ -36,7 +36,7 @@ export function StrategicLessons({ lessonsLearned }: StrategicLessonsProps) {
         <span className="text-sm font-semibold uppercase tracking-wider text-amber-400">
           Take This Forward
         </span>
-        <p className="text-base text-zinc-300 leading-relaxed">
+        <p className="text-base text-muted-foreground leading-relaxed">
           The value of a decision isn&apos;t only whether it worked. It&apos;s what you learn before
           the next one.
         </p>

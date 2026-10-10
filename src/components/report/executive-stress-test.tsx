@@ -35,7 +35,7 @@ export function ExecutiveStressTest({ report }: ExecutiveStressTestProps) {
 
   const rec = recommendationLabels[final_stress_test.recommendation] || {
     label: final_stress_test.recommendation,
-    style: "border-zinc-700 bg-zinc-800 text-zinc-300",
+    style: "border-border bg-muted text-muted-foreground",
   };
 
   return (
@@ -44,42 +44,42 @@ export function ExecutiveStressTest({ report }: ExecutiveStressTestProps) {
         <span className="text-xs font-bold uppercase tracking-wider text-amber-400">
           Executive Summary
         </span>
-        <h2 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">
+        <h2 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
           Executive Stress Test
         </h2>
       </div>
 
       {/* Metrics Banner */}
-      <div className="grid grid-cols-2 gap-4 rounded-xl border border-zinc-800 bg-zinc-900/80 p-6 sm:grid-cols-4">
+      <div className="grid grid-cols-1 gap-4 rounded-xl border border-border bg-card p-6 sm:grid-cols-2 lg:grid-cols-4">
         <div className="space-y-1">
-          <span className="text-xs font-semibold text-zinc-400 uppercase tracking-wider">
+          <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
             Overall Risk
           </span>
-          <div className={`text-xl font-bold capitalize ${riskColors[final_stress_test.overall_risk] || "text-white"}`}>
+          <div className={`text-xl font-bold capitalize ${riskColors[final_stress_test.overall_risk] || "text-foreground"}`}>
             {final_stress_test.overall_risk}
           </div>
         </div>
 
         <div className="space-y-1">
-          <span className="text-xs font-semibold text-zinc-400 uppercase tracking-wider">
+          <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
             Decision Strength
           </span>
-          <div className="text-xl font-bold text-white capitalize">
+          <div className="text-xl font-bold text-foreground capitalize">
             {final_stress_test.decision_strength}
           </div>
         </div>
 
         <div className="space-y-1">
-          <span className="text-xs font-semibold text-zinc-400 uppercase tracking-wider">
+          <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
             Confidence
           </span>
-          <div className="text-xl font-bold text-white">
+          <div className="text-xl font-bold text-foreground">
             {final_stress_test.confidence}%
           </div>
         </div>
 
         <div className="space-y-1">
-          <span className="text-xs font-semibold text-zinc-400 uppercase tracking-wider">
+          <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
             Recommendation
           </span>
           <div>
@@ -91,18 +91,18 @@ export function ExecutiveStressTest({ report }: ExecutiveStressTestProps) {
       </div>
 
       {/* Summary Narrative */}
-      <div className="rounded-xl border border-zinc-800 bg-zinc-900/40 p-6 space-y-4">
+      <div className="rounded-xl border border-border bg-muted/20 p-6 space-y-4">
         <div className="space-y-2">
-          <h3 className="text-base font-semibold text-zinc-200">Overview Narrative</h3>
-          <p className="text-base text-zinc-300 leading-relaxed">{summary.overview}</p>
+          <h3 className="text-base font-semibold text-foreground">Overview Narrative</h3>
+          <p className="text-base text-muted-foreground leading-relaxed">{summary.overview}</p>
         </div>
 
         {summary.key_points && summary.key_points.length > 0 && (
-          <div className="space-y-2 pt-2 border-t border-zinc-800/80">
-            <h4 className="text-sm font-semibold text-zinc-400 uppercase tracking-wider">
+          <div className="space-y-2 pt-2 border-t border-border">
+            <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">
               Core Strategic Takeaways
             </h4>
-            <ul className="list-disc list-inside space-y-1.5 text-sm text-zinc-300">
+            <ul className="list-disc list-inside space-y-1.5 text-sm text-muted-foreground">
               {summary.key_points.map((pt, i) => (
                 <li key={i}>{pt}</li>
               ))}
@@ -110,7 +110,7 @@ export function ExecutiveStressTest({ report }: ExecutiveStressTestProps) {
           </div>
         )}
 
-        <div className="pt-2 text-sm text-zinc-500 italic">
+        <div className="pt-2 text-sm text-muted-foreground italic">
           Auvora&apos;s assessment is based on the information provided and identified uncertainties.
         </div>
       </div>

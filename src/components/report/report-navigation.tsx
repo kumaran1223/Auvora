@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 
 const NAV_ITEMS = [
   { id: "overview", label: "Overview" },
@@ -18,6 +18,7 @@ const NAV_ITEMS = [
 
 export function ReportNavigation() {
   const [activeId, setActiveId] = useState("overview");
+  const navContainerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -39,29 +40,59 @@ export function ReportNavigation() {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
+  // Keep active tab visible in the horizontally scrollable container
+  useEffect(() => {
+    const container = navContainerRef.current;
+    const tab = document.getElementById(`nav-tab-${activeId}`);
+    if (!container || !tab) return;
+
+    const containerRect = container.getBoundingClientRect();
+    const tabRect = tab.getBoundingClientRect();
+
+    let targetScroll = container.scrollLeft;
+
+    if (tabRect.left < containerRect.left) {
+      targetScroll -= (containerRect.left - tabRect.left) + 16;
+    } else if (tabRect.right > containerRect.right) {
+      targetScroll += (tabRect.right - containerRect.right) + 16;
+    }
+
+    if (targetScroll !== container.scrollLeft) {
+      const isReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      container.scrollTo({
+        left: targetScroll,
+        behavior: isReducedMotion ? "auto" : "smooth",
+      });
+    }
+  }, [activeId]);
+
   const scrollToSection = (id: string) => {
     const el = document.getElementById(id);
     if (el) {
       const yOffset = -90;
-      const y = el.getBoundingClientRect().top + window.pageYOffset + yOffset;
+      const y = el.getBoundingClientRect().top + window.scrollY + yOffset;
       window.scrollTo({ top: y, behavior: "smooth" });
       setActiveId(id);
     }
   };
 
   return (
-    <nav className="sticky top-0 z-30 w-full border-b border-zinc-800 bg-zinc-950/90 backdrop-blur-md">
-      <div className="mx-auto flex max-w-7xl items-center overflow-x-auto px-4 py-2.5 text-sm font-medium no-scrollbar space-x-1 sm:space-x-2">
+    <nav className="sticky top-0 z-30 w-full border-b border-border bg-background/90 backdrop-blur-md relative">
+      <div 
+        ref={navContainerRef}
+        className="mx-auto flex max-w-7xl items-center overflow-x-auto px-4 py-2.5 text-sm font-medium no-scrollbar space-x-1 sm:space-x-2"
+      >
         {NAV_ITEMS.map((item) => {
           const isActive = activeId === item.id;
           return (
             <button
               key={item.id}
+              id={`nav-tab-${item.id}`}
               onClick={() => scrollToSection(item.id)}
               className={`whitespace-nowrap rounded-md px-3 py-1.5 transition ${
                 isActive
-                  ? "bg-zinc-800 text-white font-semibold shadow-sm"
-                  : "text-zinc-400 hover:bg-zinc-900 hover:text-zinc-200"
+                  ? "bg-muted text-foreground font-semibold shadow-sm"
+                  : "text-muted-foreground hover:bg-muted/50 hover:text-foreground"
               }`}
             >
               {item.label}
@@ -69,6 +100,8 @@ export function ReportNavigation() {
           );
         })}
       </div>
+      {/* Visual cue for horizontal scroll */}
+      <div className="absolute right-0 top-0 bottom-0 w-8 bg-gradient-to-l from-background to-transparent pointer-events-none md:hidden" />
     </nav>
   );
 }

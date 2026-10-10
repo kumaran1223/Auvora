@@ -350,8 +350,8 @@ export default function SignupPage() {
               </div>
 
               <div className="pt-2">
-                <Button type="submit" className="w-full" size="lg" disabled={loading}>
-                  {loading ? "Creating account..." : "Create account"}
+                <Button type="submit" className="w-full" size="lg" isLoading={loading}>
+                  Create account
                 </Button>
               </div>
             </form>

@@ -10,6 +10,7 @@ import { UsageCard } from "@/components/dashboard/usage-card";
 import { DecisionHistory } from "@/components/dashboard/decision-history";
 import { isAdmin } from "@/lib/supabase/admin";
 import { DeleteAccountModal } from "@/components/auth/delete-account-modal";
+import { buttonVariants } from "@/components/ui/button";
 
 export default async function DashboardPage() {
   const supabase = await createClient();
@@ -113,13 +114,13 @@ usage_remaining=${usage.remainingCount}`);
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
             <Link
               href="/dashboard/patterns"
-              className="inline-flex items-center justify-center rounded-md border border-border bg-transparent px-4 py-2 text-sm font-semibold text-foreground transition-all duration-200 hover:bg-accent hover:text-accent-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:ring-offset-background active:scale-95 motion-reduce:transition-none motion-reduce:transform-none"
+              className={buttonVariants({ variant: "outline" })}
             >
               Decision Patterns
             </Link>
             <Link
               href="/decisions/new"
-              className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground transition-all duration-200 hover:bg-primary/90 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:ring-offset-background active:scale-95 motion-reduce:transition-none motion-reduce:transform-none"
+              className={buttonVariants({ variant: "default" })}
             >
               + New Decision
             </Link>

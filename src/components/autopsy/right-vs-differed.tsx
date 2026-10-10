@@ -50,7 +50,7 @@ export function RightVsDiffered({
       <div className="rounded-xl border border-emerald-500/20 bg-emerald-500/5 p-5 space-y-3">
         <div className="flex items-center gap-2">
           <span className="text-emerald-400 font-bold text-sm">&#10003;</span>
-          <h4 className="text-sm font-semibold text-white">Where Auvora Was Right</h4>
+          <h4 className="text-sm font-semibold text-foreground">Where Auvora Was Right</h4>
         </div>
         {rightPoints.length > 0 ? (
           <ul className="space-y-1.5 text-sm text-emerald-200/90 list-disc list-inside">
@@ -59,7 +59,7 @@ export function RightVsDiffered({
             ))}
           </ul>
         ) : (
-          <p className="text-sm text-zinc-400 italic">No specific confirmed predictions logged.</p>
+          <p className="text-sm text-muted-foreground italic">No specific confirmed predictions logged.</p>
         )}
       </div>
 
@@ -67,7 +67,7 @@ export function RightVsDiffered({
       <div className="rounded-xl border border-amber-500/20 bg-amber-500/5 p-5 space-y-3">
         <div className="flex items-center gap-2">
           <span className="text-amber-400 font-bold text-sm">&#8644;</span>
-          <h4 className="text-sm font-semibold text-white">Where Reality Differed</h4>
+          <h4 className="text-sm font-semibold text-foreground">Where Reality Differed</h4>
         </div>
         {differedPoints.length > 0 ? (
           <ul className="space-y-1.5 text-sm text-amber-200/90 list-disc list-inside">
@@ -76,7 +76,7 @@ export function RightVsDiffered({
             ))}
           </ul>
         ) : (
-          <p className="text-sm text-zinc-400 italic">No significant prediction divergences logged.</p>
+          <p className="text-sm text-muted-foreground italic">No significant prediction divergences logged.</p>
         )}
       </div>
     </div>
