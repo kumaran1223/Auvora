@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { ProfileDropdown } from "@/components/auth/profile-dropdown";
+import { GuestCtaButton } from "@/components/landing/guest-cta-button";
 
 interface NavbarProps {
   isAuthenticated: boolean;
@@ -26,8 +27,6 @@ export function Navbar({ isAuthenticated, email, isAdmin }: NavbarProps) {
       router.push("/login");
     }
   };
-
-  const ctaLink = isAuthenticated ? "/decisions/new" : "/signup";
 
   return (
     <nav className="sticky top-0 z-40 w-full border-b border-zinc-800/80 bg-zinc-950/80 backdrop-blur-md">
@@ -63,12 +62,20 @@ export function Navbar({ isAuthenticated, email, isAdmin }: NavbarProps) {
             </Link>
           )}
 
-          <Link
-            href={ctaLink}
-            className="rounded-md bg-white px-4 py-2 text-sm font-semibold text-zinc-950 transition hover:bg-zinc-200 focus:outline-none focus:ring-2 focus:ring-zinc-400"
-          >
-            Stress-test a decision
-          </Link>
+          {isAuthenticated ? (
+            <Link
+              href="/decisions/new"
+              className="rounded-md bg-white px-4 py-2 text-sm font-semibold text-zinc-950 transition hover:bg-zinc-200 focus:outline-none focus:ring-2 focus:ring-zinc-400"
+            >
+              Stress-test a decision
+            </Link>
+          ) : (
+            <GuestCtaButton
+              className="rounded-md bg-white px-4 py-2 text-sm font-semibold text-zinc-950 transition hover:bg-zinc-200 focus:outline-none focus:ring-2 focus:ring-zinc-400"
+            >
+              Stress-test a decision
+            </GuestCtaButton>
+          )}
         </div>
 
         {/* Mobile Menu Toggle */}
@@ -142,13 +149,21 @@ export function Navbar({ isAuthenticated, email, isAdmin }: NavbarProps) {
                 Sign in
               </Link>
             )}
-            <Link
-              href={ctaLink}
-              onClick={() => setMobileMenuOpen(false)}
-              className="block text-center rounded-md bg-white py-2 font-semibold text-zinc-950"
-            >
-              Stress-test a decision
-            </Link>
+            {isAuthenticated ? (
+              <Link
+                href="/decisions/new"
+                onClick={() => setMobileMenuOpen(false)}
+                className="block text-center rounded-md bg-white py-2 font-semibold text-zinc-950"
+              >
+                Stress-test a decision
+              </Link>
+            ) : (
+              <GuestCtaButton
+                className="block w-full text-center rounded-md bg-white py-2 font-semibold text-zinc-950"
+              >
+                Stress-test a decision
+              </GuestCtaButton>
+            )}
           </div>
         </div>
       )}

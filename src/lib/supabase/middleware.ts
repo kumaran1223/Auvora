@@ -82,8 +82,8 @@ export async function updateSession(request: NextRequest) {
     }
   }
 
-  // 2. Authenticated users visiting /login or /signup redirect to /dashboard
-  if (user && (pathname.startsWith("/login") || pathname.startsWith("/signup"))) {
+  // 2. Authenticated users (who are not anonymous) visiting /login or /signup redirect to /dashboard
+  if (user && !user.is_anonymous && (pathname.startsWith("/login") || pathname.startsWith("/signup"))) {
     const url = request.nextUrl.clone();
     url.pathname = "/dashboard";
     const redirectResponse = NextResponse.redirect(url);

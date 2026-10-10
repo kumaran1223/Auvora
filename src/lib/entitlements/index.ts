@@ -1,4 +1,4 @@
-import { createClient } from "@/lib/supabase/server";
+﻿import { createClient } from "@/lib/supabase/server";
 import { getAdminSupabaseClient } from "@/lib/supabase/admin";
 import {
   PlanConfig,
@@ -82,6 +82,9 @@ export async function getUserUsageSummary(userId: string): Promise<UserUsageSumm
 
   let effectivePlanStr = "free";
 
+  let isGuest = false;
+  let guestCount = 0;
+
   if (activeSub) {
     if (activeSub.status === "active") {
       effectivePlanStr = activeSub.plan;
@@ -96,11 +99,16 @@ export async function getUserUsageSummary(userId: string): Promise<UserUsageSumm
   } else {
     const { data: profile } = await supabase
       .from("profiles")
-      .select("plan")
+      .select("plan, email, guest_analysis_count")
       .eq("id", userId)
       .maybeSingle();
-    if (profile?.plan) {
-      effectivePlanStr = profile.plan;
+
+    if (profile) {
+      if (profile.plan) effectivePlanStr = profile.plan;
+      if (!profile.email) {
+        isGuest = true;
+        guestCount = profile.guest_analysis_count || 0;
+      }
     }
   }
 
@@ -125,6 +133,23 @@ export async function getUserUsageSummary(userId: string): Promise<UserUsageSumm
       resetDate,
       canAnalyze: true,
       isUnlimited: true,
+    };
+  }
+
+  if (isGuest) {
+    const remainingCount = Math.max(0, 3 - guestCount);
+    const percentageUsed = Math.min(100, Math.round((guestCount / 3) * 100));
+    return {
+      userId,
+      plan: "free", // Keep as free for basic UI mapping, or 'guest' if we defined it
+      planName: "Guest Trial",
+      monthlyLimit: 3,
+      usedCount: guestCount,
+      remainingCount,
+      percentageUsed,
+      resetDate,
+      canAnalyze: remainingCount > 0,
+      isUnlimited: false,
     };
   }
 

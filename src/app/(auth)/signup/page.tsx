@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useState } from "react";
 import Link from "next/link";
@@ -67,33 +67,75 @@ export default function SignupPage() {
 
     try {
       const supabase = createClient();
-      const { error: signUpError } = await supabase.auth.signUp({
-        email,
-        password,
-      });
+      const { data: { user } } = await supabase.auth.getUser();
 
-      if (signUpError) {
-        const errorMessage = signUpError.message?.toLowerCase() || "";
-        
-        if (signUpError.status === 429 || errorMessage.includes("rate limit")) {
-          setError("Too many signup attempts. Please wait a few minutes and try again.");
-        } else if (
-          errorMessage.includes("already registered") ||
-          errorMessage.includes("already exists") ||
-          signUpError.status === 409
-        ) {
-          setError("An account may already exist with this email. Try signing in instead.");
-        } else if (errorMessage.includes("invalid email") || errorMessage.includes("email address")) {
-          setError("Please enter a valid email address.");
-        } else {
-          setError("We couldn't create your account right now. Please try again later.");
+      if (user?.is_anonymous) {
+        // 1. Link the email identity to the current anonymous user
+        const { error: emailError } = await supabase.auth.updateUser(
+          { email },
+          { emailRedirectTo: `${window.location.origin}/auth/confirm?next=/set-password` }
+        );
+
+        if (emailError) {
+          const errorMessage = emailError.message?.toLowerCase() || "";
+          if (emailError.status === 429 || errorMessage.includes("rate limit")) {
+            setError("Too many attempts. Please wait a few minutes and try again.");
+          } else if (
+            errorMessage.includes("already registered") ||
+            errorMessage.includes("already exists") ||
+            emailError.status === 409
+          ) {
+            setError("An account may already exist with this email. Try signing in instead.");
+          } else {
+            setError(emailError.message || "We couldn't link your email right now. Please try again later.");
+          }
+          setLoading(false);
+          return;
         }
-        
-        setLoading(false);
-        return;
+
+        // 2. Set the password only when permitted
+        const { error: passwordError } = await supabase.auth.updateUser({ password });
+
+        if (passwordError) {
+          const errorMessage = passwordError.message?.toLowerCase() || "";
+          if (errorMessage.includes("confirm") || errorMessage.includes("verify") || passwordError.status === 403) {
+            setError("Account claimed! Please check your email for a confirmation link. You can set your password after verifying.");
+          } else {
+            setError("Email linked, but we couldn't set your password. Please use the 'Forgot Password' flow after confirming your email.");
+          }
+          setLoading(false);
+          return;
+        }
+      } else {
+        const { error: signUpError } = await supabase.auth.signUp({
+          email,
+          password,
+        });
+
+        if (signUpError) {
+          const errorMessage = signUpError.message?.toLowerCase() || "";
+
+          if (signUpError.status === 429 || errorMessage.includes("rate limit")) {
+            setError("Too many signup attempts. Please wait a few minutes and try again.");
+          } else if (
+            errorMessage.includes("already registered") ||
+            errorMessage.includes("already exists") ||
+            signUpError.status === 409
+          ) {
+            setError("An account may already exist with this email. Try signing in instead.");
+          } else if (errorMessage.includes("invalid email") || errorMessage.includes("email address")) {
+            setError("Please enter a valid email address.");
+          } else {
+            setError("We couldn't create your account right now. Please try again later.");
+          }
+
+          setLoading(false);
+          return;
+        }
       }
 
-      router.push("/onboarding");
+      // 3. Normal redirect if no errors occurred
+      router.push("/dashboard");
       router.refresh();
     } catch {
       setError("We couldn't create your account right now. Please try again later.");
@@ -112,7 +154,7 @@ export default function SignupPage() {
   return (
     <main className="flex min-h-screen bg-zinc-950 text-zinc-100">
       <div className="flex w-full flex-col lg:flex-row">
-        
+
         {/* Left Side - Value Proposition */}
         <div className="relative hidden w-full flex-col justify-center border-r border-zinc-800 bg-zinc-900/40 p-12 lg:flex lg:w-1/2 xl:p-24 animate-in fade-in duration-700 motion-reduce:transition-none motion-reduce:animate-none">
           <div className="mx-auto max-w-lg space-y-10">
@@ -130,7 +172,7 @@ export default function SignupPage() {
 
             <div className="space-y-4">
               {valueProps.map((prop, idx) => (
-                <div 
+                <div
                   key={idx}
                   className="flex items-center space-x-4 rounded-xl border border-zinc-800/80 bg-zinc-950/50 p-4 transition-all duration-300 hover:border-zinc-700 hover:bg-zinc-900 motion-reduce:transition-none delay-100 animate-in slide-in-from-left-4 fade-in fill-mode-backwards"
                   style={{ animationDelay: `${(idx + 1) * 100}ms` }}
@@ -148,7 +190,7 @@ export default function SignupPage() {
         {/* Right Side - Signup Form */}
         <div className="flex w-full items-center justify-center p-6 lg:w-1/2 xl:p-12 animate-in fade-in slide-in-from-bottom-4 duration-500 motion-reduce:transition-none motion-reduce:animate-none">
           <div className="w-full max-w-md space-y-8 rounded-2xl border border-zinc-800 bg-zinc-900/60 p-8 sm:p-10 shadow-2xl transition-all duration-300 hover:border-zinc-700/80 hover:shadow-zinc-900/50 motion-reduce:transition-none">
-            
+
             <div className="space-y-2 text-center lg:text-left">
               <h2 className="text-3xl font-bold tracking-tight text-white">Create account</h2>
               <p className="text-sm text-zinc-400">Get started with Auvora AI decision intelligence</p>

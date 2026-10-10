@@ -86,10 +86,10 @@ export default async function DecisionDetailPage({ params }: DecisionDetailPageP
       <div className="border-b border-zinc-800 bg-zinc-900/60 p-4 md:px-12">
         <div className="mx-auto flex max-w-7xl items-center justify-between">
           <Link
-            href="/dashboard"
+            href={user.is_anonymous ? "/signup" : "/dashboard"}
             className="inline-flex items-center text-sm font-semibold text-zinc-400 hover:text-white"
           >
-            ← Back to Dashboard
+            ← {user.is_anonymous ? "Create Account to Save" : "Back to Dashboard"}
           </Link>
           <div className="flex items-center space-x-2">
             <Link

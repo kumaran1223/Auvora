@@ -1,12 +1,11 @@
 import Link from "next/link";
+import { GuestCtaButton } from "@/components/landing/guest-cta-button";
 
 interface HeroProps {
   isAuthenticated: boolean;
 }
 
 export function Hero({ isAuthenticated }: HeroProps) {
-  const ctaLink = isAuthenticated ? "/decisions/new" : "/signup";
-
   return (
     <section className="relative overflow-hidden pt-12 pb-16 md:pt-20 md:pb-24">
       <div className="mx-auto max-w-6xl px-4 md:px-8">
@@ -27,12 +26,20 @@ export function Hero({ isAuthenticated }: HeroProps) {
             </p>
 
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center space-y-4 sm:space-y-0 sm:space-x-4 pt-4 animate-fade-in-up" style={{ animationDelay: '180ms' }}>
-              <Link
-                href={ctaLink}
-                className="inline-flex items-center justify-center rounded-md bg-white px-8 py-4 text-base font-bold text-zinc-950 transition-all duration-200 hover:bg-zinc-200 hover:scale-[1.02] focus:outline-none focus:ring-2 focus:ring-zinc-400 focus:ring-offset-2 focus:ring-offset-zinc-950 active:scale-95 motion-reduce:transition-none motion-reduce:transform-none"
-              >
-                Stress-test a decision
-              </Link>
+              {isAuthenticated ? (
+                <Link
+                  href="/decisions/new"
+                  className="inline-flex items-center justify-center rounded-md bg-white px-8 py-4 text-base font-bold text-zinc-950 transition-all duration-200 hover:bg-zinc-200 hover:scale-[1.02] focus:outline-none focus:ring-2 focus:ring-zinc-400 focus:ring-offset-2 focus:ring-offset-zinc-950 active:scale-95 motion-reduce:transition-none motion-reduce:transform-none"
+                >
+                  Stress-test a decision
+                </Link>
+              ) : (
+                <GuestCtaButton
+                  className="inline-flex items-center justify-center rounded-md bg-white px-8 py-4 text-base font-bold text-zinc-950 transition-all duration-200 hover:bg-zinc-200 hover:scale-[1.02] focus:outline-none focus:ring-2 focus:ring-zinc-400 focus:ring-offset-2 focus:ring-offset-zinc-950 active:scale-95 motion-reduce:transition-none motion-reduce:transform-none"
+                >
+                  Try Auvora Free
+                </GuestCtaButton>
+              )}
               <a
                 href="#how-it-works"
                 className="inline-flex items-center justify-center rounded-md border border-zinc-700 bg-zinc-900 px-8 py-4 text-base font-medium text-zinc-200 transition-all duration-200 hover:bg-zinc-800 hover:text-white focus:outline-none focus:ring-2 focus:ring-zinc-500 focus:ring-offset-2 focus:ring-offset-zinc-950 active:scale-95 motion-reduce:transition-none motion-reduce:transform-none"

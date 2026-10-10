@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createDecisionAction } from "@/app/decisions/actions";
+import { GuestBanner } from "@/components/auth/guest-banner";
 
 export default function NewDecisionPage() {
   const [error, setError] = useState<string | null>(null);
@@ -22,7 +23,11 @@ export default function NewDecisionPage() {
       if (res.success && res.decisionId) {
         router.push(`/decisions/${res.decisionId}`);
       } else {
-        setError(res.error || "Failed to create decision.");
+        if (res.error?.includes("limit reached")) {
+          setError("You have reached your limit of 1 free guest analysis. Please sign up or log in to continue.");
+        } else {
+          setError(res.error || "Failed to create decision.");
+        }
         setLoading(false);
       }
     } catch {
@@ -32,7 +37,9 @@ export default function NewDecisionPage() {
   };
 
   return (
-    <main className="min-h-screen bg-zinc-950 text-zinc-100 p-6 md:p-12">
+    <>
+      <GuestBanner />
+      <main className="min-h-screen bg-zinc-950 text-zinc-100 p-6 md:p-12">
       <div className="mx-auto max-w-3xl space-y-8">
         <div className="flex items-center justify-between border-b border-zinc-800 pb-4">
           <div>
@@ -222,6 +229,7 @@ export default function NewDecisionPage() {
         </form>
       </div>
     </main>
+    </>
   );
 }
 

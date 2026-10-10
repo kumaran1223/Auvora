@@ -11,15 +11,11 @@ export default async function OnboardingPage() {
     data: { user },
   } = await supabase.auth.getUser();
 
-  if (!user) {
-    redirect("/login");
-  }
-
-  const { data: profile } = await supabase
+  const { data: profile } = user ? await supabase
     .from("profiles")
     .select("onboarding_completed")
     .eq("id", user.id)
-    .maybeSingle();
+    .maybeSingle() : { data: null };
 
   // If user profile has already completed onboarding, skip directly to dashboard
   if (profile?.onboarding_completed) {

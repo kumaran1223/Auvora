@@ -133,13 +133,13 @@ export function OnboardingForm() {
 
       const result = await saveOnboardingAction(formData);
 
-      if (result.error) {
+      if (result.error && result.error !== "Authentication required.") {
         setError(result.error);
         setLoading(false);
         return;
       }
 
-      router.push("/");
+      router.push("/signup");
       router.refresh();
     } catch {
       setError("An unexpected error occurred. Please try again.");
@@ -171,12 +171,18 @@ export function OnboardingForm() {
             <p className="text-base text-zinc-400 max-w-lg mx-auto leading-relaxed">
               Auvora helps you stress-test important business decisions by exposing assumptions, evidence gaps, risks, blind spots, and consequences before you commit.
             </p>
-            <div className="pt-4">
+            <div className="pt-4 flex flex-col sm:flex-row gap-4 items-center justify-center">
               <button
                 onClick={handleNext}
                 className="inline-flex w-full sm:w-auto items-center justify-center rounded-lg bg-white px-8 py-3 text-base font-bold text-zinc-950 transition-all duration-200 hover:bg-zinc-200 hover:scale-[1.02] focus:outline-none focus:ring-2 focus:ring-zinc-400 focus:ring-offset-2 focus:ring-offset-zinc-900 active:scale-95 motion-reduce:transition-none motion-reduce:transform-none"
               >
                 Let&apos;s get started
+              </button>
+              <button
+                onClick={() => router.push("/signup")}
+                className="inline-flex w-full sm:w-auto items-center justify-center rounded-lg bg-transparent border border-zinc-700 px-8 py-3 text-base font-bold text-white transition-all duration-200 hover:bg-zinc-800 focus:outline-none"
+              >
+                Skip
               </button>
             </div>
           </div>

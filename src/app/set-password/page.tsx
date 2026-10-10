@@ -1,0 +1,258 @@
+﻿"use client";
+
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { createClient } from "@/lib/supabase/client";
+
+const IconChallenge = ({ className }: { className?: string }) => (
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+);
+const IconSearch = ({ className }: { className?: string }) => (
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+);
+const IconAlert = ({ className }: { className?: string }) => (
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+);
+const IconActivity = ({ className }: { className?: string }) => (
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+);
+const IconCompare = ({ className }: { className?: string }) => (
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><line x1="18" x2="18" y1="20" y2="10"/><line x1="12" x2="12" y1="20" y2="4"/><line x1="6" x2="6" y1="20" y2="14"/></svg>
+);
+
+const IconEye = ({ className }: { className?: string }) => (
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+);
+const IconEyeOff = ({ className }: { className?: string }) => (
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" x2="22" y1="2" y2="22"/></svg>
+);
+
+export default function SetPasswordPage() {
+  const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [verifying, setVerifying] = useState(true);
+  const router = useRouter();
+
+  const [fatalError, setFatalError] = useState<string | null>(null);
+
+  useEffect(() => {
+    async function verifySession() {
+      try {
+        const supabase = createClient();
+        const { data: { user } } = await supabase.auth.getUser();
+
+        if (!user) {
+          setFatalError("No active session found. Please click the link in your email on the same device, or sign in to continue.");
+          setVerifying(false);
+          return;
+        }
+
+        if (!user.email || user.is_anonymous) {
+          setFatalError("Your email has not been verified yet. Please check your inbox and click the verification link before setting a password.");
+          setVerifying(false);
+          return;
+        }
+
+        setVerifying(false);
+      } catch {
+        setFatalError("An error occurred while verifying your session. Please try logging in.");
+        setVerifying(false);
+      }
+    }
+    verifySession();
+  }, [router]);
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError(null);
+
+    if (password.length < 6) {
+      setError("Password must be at least 6 characters.");
+      return;
+    }
+
+    if (password !== confirmPassword) {
+      setError("Passwords do not match.");
+      return;
+    }
+
+    setLoading(true);
+
+    try {
+      const supabase = createClient();
+      const { error: updateError } = await supabase.auth.updateUser({
+        password: password
+      });
+
+      if (updateError) {
+        setError(updateError.message);
+        setLoading(false);
+        return;
+      }
+
+      router.push("/dashboard");
+      router.refresh();
+    } catch {
+      setError("An unexpected error occurred.");
+      setLoading(false);
+    }
+  };
+
+  const valueProps = [
+    { icon: <IconChallenge className="h-5 w-5 text-amber-400" />, label: "Challenge assumptions" },
+    { icon: <IconSearch className="h-5 w-5 text-blue-400" />, label: "Find missing information" },
+    { icon: <IconAlert className="h-5 w-5 text-red-400" />, label: "Expose hidden risks" },
+    { icon: <IconActivity className="h-5 w-5 text-purple-400" />, label: "Understand consequences" },
+    { icon: <IconCompare className="h-5 w-5 text-emerald-400" />, label: "Compare alternatives" },
+  ];
+
+  if (verifying) {
+    return (
+      <main className="flex min-h-screen items-center justify-center bg-zinc-950 p-4">
+        <div className="text-zinc-400">Verifying session...</div>
+      </main>
+    );
+  }
+
+  return (
+    <main className="flex min-h-screen bg-zinc-950 text-zinc-100">
+      <div className="flex w-full flex-col lg:flex-row">
+
+        {/* Left Side - Value Proposition */}
+        <div className="relative hidden w-full flex-col justify-center border-r border-zinc-800 bg-zinc-900/40 p-12 lg:flex lg:w-1/2 xl:p-24 animate-in fade-in duration-700 motion-reduce:transition-none motion-reduce:animate-none">
+          <div className="mx-auto max-w-lg space-y-10">
+            <div className="space-y-4">
+              <h1 className="text-4xl font-extrabold tracking-tight text-white xl:text-5xl">
+                Secure your account
+              </h1>
+              <p className="text-xl font-medium text-zinc-300">
+                You&apos;re almost ready to use Auvora.
+              </p>
+              <p className="text-base leading-relaxed text-zinc-400">
+                Set a password to finish securing your account and keep access to your decisions.
+              </p>
+            </div>
+
+            <div className="space-y-4">
+              {valueProps.map((prop, idx) => (
+                <div
+                  key={idx}
+                  className="flex items-center space-x-4 rounded-xl border border-zinc-800/80 bg-zinc-950/50 p-4 transition-all duration-300 hover:border-zinc-700 hover:bg-zinc-900 motion-reduce:transition-none delay-100 animate-in slide-in-from-left-4 fade-in fill-mode-backwards"
+                  style={{ animationDelay: `${(idx + 1) * 100}ms` }}
+                >
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-zinc-900">
+                    {prop.icon}
+                  </div>
+                  <span className="text-base font-semibold text-zinc-200">{prop.label}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        {/* Right Side - Set Password Form */}
+        <div className="flex w-full items-center justify-center p-6 lg:w-1/2 xl:p-12 animate-in fade-in slide-in-from-bottom-4 duration-500 motion-reduce:transition-none motion-reduce:animate-none">
+          <div className="w-full max-w-md space-y-8 rounded-2xl border border-zinc-800 bg-zinc-900/60 p-8 sm:p-10 shadow-2xl transition-all duration-300 hover:border-zinc-700/80 hover:shadow-zinc-900/50 motion-reduce:transition-none">
+
+            {fatalError ? (
+              <div className="space-y-6 text-center lg:text-left">
+                <div className="space-y-2">
+                  <h2 className="text-3xl font-bold tracking-tight text-white">Action Required</h2>
+                  <p className="text-sm text-zinc-400">We couldn&apos;t verify your session.</p>
+                </div>
+                <div className="rounded-md border border-amber-900/50 bg-amber-950/40 p-4 text-sm text-amber-200">
+                  {fatalError}
+                </div>
+                <Link
+                  href="/login"
+                  className="mt-4 block w-full rounded-lg bg-white px-4 py-3 text-center text-sm font-bold text-zinc-950 transition-all duration-200 hover:bg-zinc-200 hover:scale-[1.02] focus:outline-none focus:ring-2 focus:ring-zinc-400 focus:ring-offset-2 focus:ring-offset-zinc-900 active:scale-95 motion-reduce:transition-none motion-reduce:transform-none"
+                >
+                  Return to Sign In
+                </Link>
+              </div>
+            ) : (
+              <>
+                <div className="space-y-2 text-center lg:text-left">
+                  <h2 className="text-3xl font-bold tracking-tight text-white">Set Password</h2>
+                  <p className="text-sm text-zinc-400">Your email is verified.</p>
+                </div>
+
+                {error && (
+                  <div className="rounded-md border border-red-900/50 bg-red-950/40 p-4 text-sm text-red-400 animate-in fade-in slide-in-from-top-2 duration-300 motion-reduce:animate-none">
+                    {error}
+                  </div>
+                )}
+
+                <form onSubmit={handleSubmit} className="space-y-5">
+              <div className="space-y-1.5">
+                <label className="text-sm font-medium text-zinc-300" htmlFor="password">
+                  New Password
+                </label>
+                <div className="relative">
+                  <input
+                    id="password"
+                    type={showPassword ? "text" : "password"}
+                    required
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder="********"
+                    className="w-full rounded-lg border border-zinc-800 bg-zinc-950 px-4 py-2.5 pr-10 text-sm text-zinc-100 placeholder-zinc-500 transition-all duration-200 focus:border-amber-500/50 focus:outline-none focus:ring-2 focus:ring-amber-500/20 hover:border-zinc-700 motion-reduce:transition-none"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword(!showPassword)}
+                    className="absolute inset-y-0 right-0 flex items-center pr-3 text-zinc-400 hover:text-zinc-300"
+                    aria-label={showPassword ? "Hide password" : "Show password"}
+                  >
+                    {showPassword ? <IconEyeOff className="h-4 w-4" /> : <IconEye className="h-4 w-4" />}
+                  </button>
+                </div>
+              </div>
+
+              <div className="space-y-1.5">
+                <label className="text-sm font-medium text-zinc-300" htmlFor="confirmPassword">
+                  Confirm Password
+                </label>
+                <div className="relative">
+                  <input
+                    id="confirmPassword"
+                    type={showConfirmPassword ? "text" : "password"}
+                    required
+                    value={confirmPassword}
+                    onChange={(e) => setConfirmPassword(e.target.value)}
+                    placeholder="********"
+                    className="w-full rounded-lg border border-zinc-800 bg-zinc-950 px-4 py-2.5 pr-10 text-sm text-zinc-100 placeholder-zinc-500 transition-all duration-200 focus:border-amber-500/50 focus:outline-none focus:ring-2 focus:ring-amber-500/20 hover:border-zinc-700 motion-reduce:transition-none"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                    className="absolute inset-y-0 right-0 flex items-center pr-3 text-zinc-400 hover:text-zinc-300"
+                    aria-label={showConfirmPassword ? "Hide password" : "Show password"}
+                  >
+                    {showConfirmPassword ? <IconEyeOff className="h-4 w-4" /> : <IconEye className="h-4 w-4" />}
+                  </button>
+                </div>
+              </div>
+
+              <button
+                type="submit"
+                disabled={loading}
+                className="w-full rounded-lg bg-white px-4 py-3 text-sm font-bold text-zinc-950 transition-all duration-200 hover:bg-zinc-200 hover:scale-[1.02] focus:outline-none focus:ring-2 focus:ring-zinc-400 focus:ring-offset-2 focus:ring-offset-zinc-900 active:scale-95 disabled:pointer-events-none disabled:opacity-50 motion-reduce:transition-none motion-reduce:transform-none"
+              >
+                {loading ? "Saving..." : "Save password"}
+              </button>
+            </form>
+            </>
+            )}
+          </div>
+        </div>
+
+      </div>
+    </main>
+  );
+}
