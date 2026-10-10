@@ -5,7 +5,7 @@ interface FinalCtaProps {
 }
 
 export function FinalCta({ isAuthenticated }: FinalCtaProps) {
-  const ctaLink = isAuthenticated ? "/decisions/new" : "/signup";
+  const ctaLink = isAuthenticated ? "/decisions/new" : "/onboarding";
 
   return (
     <section className="border-t border-zinc-800/80 bg-zinc-950 py-20 md:py-28">

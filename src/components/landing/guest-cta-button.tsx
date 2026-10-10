@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
@@ -31,7 +31,7 @@ export function GuestCtaButton({ className, children }: GuestCtaButtonProps) {
         }
       }
 
-      router.push("/decisions/new");
+      router.push("/onboarding?next=/decisions/new");
       router.refresh();
     } catch (err) {
       console.error(err);

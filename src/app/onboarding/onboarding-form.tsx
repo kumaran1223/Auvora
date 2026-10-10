@@ -1,8 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { saveOnboardingAction } from "./actions";
+import { getSafeRedirectUrl } from "@/lib/utils";
 
 const CheckIcon = ({ className }: { className?: string }) => (
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
@@ -61,6 +62,38 @@ export function OnboardingForm() {
 
   const [discoverySource, setDiscoverySource] = useState<string>("");
   const [upgradeInterest, setUpgradeInterest] = useState<string>("");
+
+  // Load persisted state on mount
+  useEffect(() => {
+    try {
+      const saved = sessionStorage.getItem("onboarding_state");
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (parsed.step) setStep(parsed.step);
+        if (parsed.goals) setGoals(parsed.goals);
+        if (parsed.priorities) setPriorities(parsed.priorities);
+        if (parsed.fullName) setFullName(parsed.fullName);
+        if (parsed.companyName) setCompanyName(parsed.companyName);
+        if (parsed.industry) setIndustry(parsed.industry);
+        if (parsed.companySize) setCompanySize(parsed.companySize);
+        if (parsed.discoverySource) setDiscoverySource(parsed.discoverySource);
+        if (parsed.upgradeInterest) setUpgradeInterest(parsed.upgradeInterest);
+      }
+    } catch {
+      // Ignore parse errors
+    }
+  }, []);
+
+  // Persist state on change
+  useEffect(() => {
+    try {
+      sessionStorage.setItem("onboarding_state", JSON.stringify({
+        step, goals, priorities, fullName, companyName, industry, companySize, discoverySource, upgradeInterest
+      }));
+    } catch {
+      // Ignore storage errors
+    }
+  }, [step, goals, priorities, fullName, companyName, industry, companySize, discoverySource, upgradeInterest]);
 
   const toggleSelection = (
     current: string[],
@@ -133,13 +166,35 @@ export function OnboardingForm() {
 
       const result = await saveOnboardingAction(formData);
 
-      if (result.error && result.error !== "Authentication required.") {
+      if (result.error) {
+        if (result.error === "Authentication required.") {
+          // Unauthenticated user -> Proceed to signup
+          const nextParam = new URLSearchParams(window.location.search).get("next");
+          if (nextParam) {
+            const safeNext = getSafeRedirectUrl(nextParam, "");
+            if (safeNext) {
+              router.push(`/signup?next=${encodeURIComponent(safeNext)}`);
+              return;
+            }
+          }
+          router.push("/signup");
+          return;
+        }
         setError(result.error);
         setLoading(false);
         return;
       }
 
-      router.push("/signup");
+      // Success -> Clear session storage and route to destination
+      try {
+        sessionStorage.removeItem("onboarding_state");
+      } catch {
+        // Ignore
+      }
+      
+      const nextParam = new URLSearchParams(window.location.search).get("next");
+      const nextUrl = getSafeRedirectUrl(nextParam, "/dashboard");
+      router.push(nextUrl);
       router.refresh();
     } catch {
       setError("An unexpected error occurred. Please try again.");
@@ -179,7 +234,17 @@ export function OnboardingForm() {
                 Let&apos;s get started
               </button>
               <button
-                onClick={() => router.push("/signup")}
+                onClick={() => {
+                  const nextParam = new URLSearchParams(window.location.search).get("next");
+                  if (nextParam) {
+                    const safeNext = getSafeRedirectUrl(nextParam, "");
+                    if (safeNext) {
+                      router.push(`/signup?next=${encodeURIComponent(safeNext)}`);
+                      return;
+                    }
+                  }
+                  router.push("/signup");
+                }}
                 className="inline-flex w-full sm:w-auto items-center justify-center rounded-lg bg-transparent border border-zinc-700 px-8 py-3 text-base font-bold text-white transition-all duration-200 hover:bg-zinc-800 focus:outline-none"
               >
                 Skip

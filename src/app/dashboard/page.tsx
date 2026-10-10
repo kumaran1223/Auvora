@@ -22,6 +22,35 @@ export default async function DashboardPage() {
     redirect("/login");
   }
 
+  // Recover onboarding data if user confirmed email on a new device
+  if (user.user_metadata?.['onboarding']) {
+    const { data: profile } = await supabase.from('profiles').select('onboarding_completed').eq('id', user.id).single();
+    if (profile && !profile.onboarding_completed) {
+      const o = user.user_metadata['onboarding'];
+      const formData = new FormData();
+      formData.append("goals", JSON.stringify(o.goals || []));
+      formData.append("priorities", JSON.stringify(o.priorities || []));
+      if (o.full_name) formData.append("full_name", o.full_name);
+      if (o.company_name) formData.append("company_name", o.company_name);
+      if (o.industry) formData.append("industry", o.industry);
+      if (o.company_size) formData.append("company_size", o.company_size);
+      if (o.discovery_source) formData.append("discovery_source", o.discovery_source);
+      if (o.upgrade_interest) formData.append("upgrade_interest", o.upgrade_interest);
+      
+      const { saveOnboardingAction } = await import("@/app/onboarding/actions");
+      const result = await saveOnboardingAction(formData);
+      
+      if (result && !result.error) {
+        await supabase.auth.updateUser({ data: { onboarding: null } });
+      } else {
+        console.error("Dashboard recovery failed:", result?.error);
+      }
+    } else if (profile?.onboarding_completed) {
+      // Clean up orphaned metadata safely
+      await supabase.auth.updateUser({ data: { onboarding: null } });
+    }
+  }
+
   const [allDecisions, usage, isUserAdmin] = await Promise.all([
     getUserDecisionsWithMeta(),
     getUserUsageSummary(user.id),

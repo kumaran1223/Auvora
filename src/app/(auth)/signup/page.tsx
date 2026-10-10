@@ -1,9 +1,11 @@
-﻿"use client";
+"use client";
 
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import { saveOnboardingAction } from "@/app/onboarding/actions";
+import { getSafeRedirectUrl } from "@/lib/utils";
 
 const IconChallenge = ({ className }: { className?: string }) => (
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
@@ -69,10 +71,33 @@ export default function SignupPage() {
       const supabase = createClient();
       const { data: { user } } = await supabase.auth.getUser();
 
+      // Extract onboarding metadata if present
+      let onboardingMeta = undefined;
+      try {
+        const saved = sessionStorage.getItem("onboarding_state");
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          onboardingMeta = {
+            goals: parsed.goals || [],
+            priorities: parsed.priorities || [],
+            full_name: parsed.fullName || "",
+            company_name: parsed.companyName || "",
+            industry: parsed.industry || "",
+            company_size: parsed.companySize || "",
+            discovery_source: parsed.discoverySource || "",
+            upgrade_interest: parsed.upgradeInterest || "",
+          };
+        }
+      } catch {
+        // Ignore parse errors
+      }
+
+      let sessionActive = true;
+
       if (user?.is_anonymous) {
         // 1. Link the email identity to the current anonymous user
         const { error: emailError } = await supabase.auth.updateUser(
-          { email },
+          { email, data: onboardingMeta ? { onboarding: onboardingMeta } : undefined },
           { emailRedirectTo: `${window.location.origin}/auth/confirm?next=/set-password` }
         );
 
@@ -107,9 +132,12 @@ export default function SignupPage() {
           return;
         }
       } else {
-        const { error: signUpError } = await supabase.auth.signUp({
+        const { data: signUpData, error: signUpError } = await supabase.auth.signUp({
           email,
           password,
+          options: {
+            data: onboardingMeta ? { onboarding: onboardingMeta } : undefined
+          }
         });
 
         if (signUpError) {
@@ -132,10 +160,54 @@ export default function SignupPage() {
           setLoading(false);
           return;
         }
+        
+        if (!signUpData.session) {
+          sessionActive = false;
+        }
       }
 
-      // 3. Normal redirect if no errors occurred
-      router.push("/dashboard");
+      // 3. Persist onboarding data if present
+      try {
+        const saved = sessionStorage.getItem("onboarding_state");
+        if (saved && sessionActive) {
+          const parsed = JSON.parse(saved);
+          const formData = new FormData();
+          formData.append("goals", JSON.stringify(parsed.goals || []));
+          formData.append("priorities", JSON.stringify(parsed.priorities || []));
+          formData.append("full_name", parsed.fullName || "");
+          formData.append("company_name", parsed.companyName || "");
+          formData.append("industry", parsed.industry || "");
+          formData.append("company_size", parsed.companySize || "");
+          formData.append("discovery_source", parsed.discoverySource || "");
+          formData.append("upgrade_interest", parsed.upgradeInterest || "");
+          
+          const result = await saveOnboardingAction(formData);
+          if (result && !result.error) {
+            sessionStorage.removeItem("onboarding_state");
+            // Safely remove the temporary recovery data without affecting other metadata
+            await supabase.auth.updateUser({ data: { onboarding: null } });
+          } else {
+            setError(result?.error || "We couldn't save your onboarding progress. Please try again.");
+            setLoading(false);
+            return;
+          }
+        }
+      } catch (e) {
+        console.error("Failed to persist onboarding state after signup", e);
+        setError("An unexpected error occurred while saving your onboarding progress. Please try again.");
+        setLoading(false);
+        return;
+      }
+
+      if (!sessionActive) {
+        setError("Account created! Please check your email for a confirmation link.");
+        setLoading(false);
+        return;
+      }
+
+      // 4. Normal redirect if no errors occurred
+      const nextUrl = getSafeRedirectUrl(new URLSearchParams(window.location.search).get("next"), "/dashboard");
+      router.push(nextUrl);
       router.refresh();
     } catch {
       setError("We couldn't create your account right now. Please try again later.");
