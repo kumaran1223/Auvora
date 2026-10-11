@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { ProfileDropdown } from "@/components/auth/profile-dropdown";
@@ -32,7 +33,15 @@ export function Navbar({ isAuthenticated, email, isAdmin }: NavbarProps) {
     <nav className="sticky top-0 z-40 w-full border-b border-zinc-800/80 bg-zinc-950/80 backdrop-blur-md">
       <div className="mx-auto flex max-w-[1400px] items-center justify-between p-6 md:px-8">
         {/* Brand Logo */}
-        <Link href="/" className="flex items-center space-x-2">
+        <Link href="/" className="flex items-center space-x-2.5 group">
+          <Image
+            src="/brand/icon-192.png"
+            alt="Auvora Logo Mark"
+            width={32}
+            height={32}
+            className="h-8 w-8 object-contain rounded-md transition-opacity group-hover:opacity-90"
+            priority
+          />
           <span className="text-xl font-extrabold tracking-tight text-white">Auvora</span>
         </Link>
 
