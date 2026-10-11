@@ -1,5 +1,6 @@
 import { createClient } from "@/lib/supabase/server";
 import { getAdminSupabaseClient } from "@/lib/supabase/admin";
+import { normalizePercentage } from "@/lib/utils";
 import type {
   Decision,
   CreateDecisionInput,
@@ -449,19 +450,32 @@ export function parseDecisionReportData(rawReport: DecisionReport): AuvoraReport
         key_points: Array.isArray(summaryObj.key_points) ? summaryObj.key_points : [],
       },
       risk_score: Number(rawReport.risk_score) || 50,
-      assumptions: Array.isArray(rawReport.assumptions) ? (rawReport.assumptions as AuvoraReportData["assumptions"]) : [],
+      assumptions: Array.isArray(rawReport.assumptions)
+        ? (rawReport.assumptions as AuvoraReportData["assumptions"]).map((a) => ({
+            ...a,
+            confidence: normalizePercentage(a.confidence),
+          }))
+        : [],
       evidence_gaps: Array.isArray(rawReport.evidence_gaps) ? (rawReport.evidence_gaps as AuvoraReportData["evidence_gaps"]) : [],
       blind_spots: Array.isArray(rawReport.blind_spots) ? (rawReport.blind_spots as AuvoraReportData["blind_spots"]) : [],
       stakeholders: Array.isArray(rawReport.stakeholders) ? (rawReport.stakeholders as AuvoraReportData["stakeholders"]) : [],
       risks: Array.isArray(consequencesObj.risks) ? (consequencesObj.risks as AuvoraReportData["risks"]) : [],
       consequences: Array.isArray(consequencesObj.chains) ? (consequencesObj.chains as AuvoraReportData["consequences"]) : [],
-      scenarios: Array.isArray(rawReport.scenarios) ? (rawReport.scenarios as AuvoraReportData["scenarios"]) : [],
+      scenarios: Array.isArray(rawReport.scenarios)
+        ? (rawReport.scenarios as AuvoraReportData["scenarios"]).map((s) => ({
+            ...s,
+            probability: normalizePercentage(s.probability),
+          }))
+        : [],
       alternatives: Array.isArray(rawReport.alternatives) ? (rawReport.alternatives as AuvoraReportData["alternatives"]) : [],
       kill_questions: Array.isArray(finalTestObj["kill_questions"]) ? (finalTestObj["kill_questions"] as string[]) : [],
       final_stress_test: {
         overall_risk: (finalTestObj["overall_risk"] as AuvoraReportData["final_stress_test"]["overall_risk"]) || "medium",
         decision_strength: (finalTestObj["decision_strength"] as AuvoraReportData["final_stress_test"]["decision_strength"]) || "moderate",
-        confidence: Number(finalTestObj["confidence"]) || 70,
+        confidence:
+          finalTestObj["confidence"] != null
+            ? normalizePercentage(Number(finalTestObj["confidence"]))
+            : 70,
         recommendation: (finalTestObj["recommendation"] as AuvoraReportData["final_stress_test"]["recommendation"]) || "proceed_with_conditions",
         reasoning: (finalTestObj["reasoning"] as string) || "Proceed cautiously.",
         top_3_actions_before_commitment: Array.isArray(finalTestObj["top_3_actions_before_commitment"])

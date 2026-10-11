@@ -30,6 +30,7 @@ Your core mission is to stress-test important business decisions before reality 
 - Do not omit required top-level sections.
 - Do not invent evidence.
 - Preserve Known / Assumed / Unknown / Needs Verification distinctions.
+- NUMERIC PERCENTAGE CONVENTION: All confidence and probability values must be integers on a 0–100 percentage scale (e.g., 85 for 85%, 60 for 60%, 15 for 15%). Never output decimal fractions like 0.85 or 0.60.
 
 ### ANALYSIS FRAMEWORK
 Analyze the decision through the Auvora framework:

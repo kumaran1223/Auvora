@@ -18,6 +18,7 @@ import type {
   NormalizedPatternInput,
 } from "./types";
 import { createClient } from "@supabase/supabase-js";
+import { normalizePercentage } from "@/lib/utils";
 
 export class GlobalProviderQuotaExhaustedError extends Error {
   constructor(message = "Auvora's AI analysis is temporarily unavailable. Please try again later.") {
@@ -249,6 +250,24 @@ function logGeminiError(model: string, err: unknown): void {
   }
 }
 
+function normalizeReportMetrics(report: AuvoraReportData): AuvoraReportData {
+  return {
+    ...report,
+    assumptions: report.assumptions.map((a) => ({
+      ...a,
+      confidence: normalizePercentage(a.confidence),
+    })),
+    scenarios: report.scenarios.map((s) => ({
+      ...s,
+      probability: normalizePercentage(s.probability),
+    })),
+    final_stress_test: {
+      ...report.final_stress_test,
+      confidence: normalizePercentage(report.final_stress_test.confidence),
+    },
+  };
+}
+
 export async function runAuvoraAnalysis(
   context: NormalizedDecisionContext
 ): Promise<AuvoraReportData> {
@@ -312,7 +331,7 @@ DECISION METADATA & CONTEXT:
       const report = AuvoraReportSchema.parse(parsedJson);
       console.log(`[AI LATENCY] report-validation: ${Math.round(performance.now() - t_validation_start)}ms (status: success)`);
 
-      return report;
+      return normalizeReportMetrics(report);
     } catch (err: unknown) {
       if (t_primary_start > 0 && !(err instanceof GlobalProviderQuotaExhaustedError) && !(err instanceof GlobalProviderGuardError) && !(err instanceof Error && err.message === "AI returned empty response content.") && !(err instanceof Error && err.name === "ZodError")) {
         console.log(`[AI LATENCY] ${model} (primary): ${Math.round(performance.now() - t_primary_start)}ms (status: failed)`);
@@ -386,7 +405,7 @@ DECISION METADATA & CONTEXT:
       console.log(`[AI LATENCY] report-validation: ${Math.round(performance.now() - t_fb_validation_start)}ms (status: success)`);
 
       console.warn("Fallback model succeeded.");
-      return fallbackReport;
+      return normalizeReportMetrics(fallbackReport);
     } catch (fallbackErr: unknown) {
       if (t_fallback_start > 0 && !(fallbackErr instanceof GlobalProviderQuotaExhaustedError) && !(fallbackErr instanceof GlobalProviderGuardError) && !(fallbackErr instanceof Error && fallbackErr.message === "AI returned empty response content.") && !(fallbackErr instanceof Error && fallbackErr.name === "ZodError")) {
         console.log(`[AI LATENCY] ${FALLBACK_MODEL} (fallback): ${Math.round(performance.now() - t_fallback_start)}ms (status: failed)`);

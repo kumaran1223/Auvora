@@ -1,4 +1,5 @@
 import type { AuvoraReportData } from "@/lib/ai/schemas";
+import { formatPercentage, normalizePercentage } from "@/lib/utils";
 
 interface AssumptionRiskMapProps {
   report: AuvoraReportData;
@@ -33,7 +34,8 @@ export function AssumptionRiskMap({ report }: AssumptionRiskMapProps) {
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         {assumptions.map((item) => {
           const isHighPriority =
-            (item.impact === "critical" || item.impact === "high") && item.confidence < 60;
+            (item.impact === "critical" || item.impact === "high") &&
+            normalizePercentage(item.confidence) < 60;
           const classInfo = classificationLabels[item.classification] || {
             label: item.classification,
             style: "bg-muted text-foreground border-border",
@@ -55,7 +57,7 @@ export function AssumptionRiskMap({ report }: AssumptionRiskMapProps) {
                 </span>
 
                 <div className="flex items-center space-x-2 text-sm">
-                  <span className="text-muted-foreground">Confidence: <strong className="text-foreground">{item.confidence}%</strong></span>
+                  <span className="text-muted-foreground">Confidence: <strong className="text-foreground">{formatPercentage(item.confidence)}</strong></span>
                   <span className={`rounded border px-2 py-0.5 uppercase tracking-wide text-[10px] ${impactStyles[item.impact] || ""}`}>
                     {item.impact}
                   </span>

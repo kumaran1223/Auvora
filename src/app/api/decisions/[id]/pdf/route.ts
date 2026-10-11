@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { requireActiveUser } from "@/lib/security/moderation";
 import { getDecisionById, getDecisionReport, parseDecisionReportData } from "@/lib/db/decisions";
 import { getUserUsageSummary } from "@/lib/entitlements";
+import { formatPercentage } from "@/lib/utils";
 import PDFDocument from "pdfkit";
 
 export async function GET(
@@ -161,7 +162,7 @@ async function generatePdf(decision: any, report: any): Promise<Buffer> {
       if (Array.isArray(report.scenarios) && report.scenarios.length > 0) {
         report.scenarios.forEach((sc: any, _i: number) => {
           doc.fontSize(11).font("Helvetica-Bold").text(`${sc.type ? sc.type.toUpperCase() : "SCENARIO"}: ${sc.title || "Not provided."}`);
-          doc.font("Helvetica").text(`Probability: ${sc.probability ?? "N/A"}%`);
+          doc.font("Helvetica").text(`Probability: ${sc.probability != null ? formatPercentage(sc.probability) : "N/A"}`);
           if (sc.description) doc.font("Helvetica").text(sc.description);
           if (sc.impact) doc.font("Helvetica").text(`Impact: ${sc.impact}`);
           if (Array.isArray(sc.triggers) && sc.triggers.length > 0) doc.font("Helvetica").text(`Triggers: ${sc.triggers.join(", ")}`);
@@ -200,7 +201,7 @@ async function generatePdf(decision: any, report: any): Promise<Buffer> {
       const fst = report.final_stress_test;
       if (fst) {
         doc.fontSize(11).font("Helvetica-Bold").text(`Recommendation: ${fst.recommendation || "N/A"}`);
-        doc.font("Helvetica").text(`Overall Risk: ${fst.overall_risk || "N/A"} | Decision Strength: ${fst.decision_strength || "N/A"} | Confidence: ${fst.confidence ?? "N/A"}%`);
+        doc.font("Helvetica").text(`Overall Risk: ${fst.overall_risk || "N/A"} | Decision Strength: ${fst.decision_strength || "N/A"} | Confidence: ${fst.confidence != null ? formatPercentage(fst.confidence) : "N/A"}`);
         doc.moveDown(0.5);
         doc.font("Helvetica-Bold").text("Reasoning:");
         doc.font("Helvetica").text(fst.reasoning || "Not provided.");

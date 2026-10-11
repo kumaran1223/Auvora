@@ -1,4 +1,5 @@
 import type { AuvoraReportData } from "@/lib/ai/schemas";
+import { formatPercentage } from "@/lib/utils";
 
 interface ScenarioAnalysisProps {
   report: AuvoraReportData;
@@ -53,7 +54,7 @@ export function ScenarioAnalysis({ report }: ScenarioAnalysisProps) {
                     {cfg.label}
                   </span>
                   <span className="text-sm font-semibold text-muted-foreground">
-                    Prob: <strong className="text-foreground">{sc.probability}%</strong>
+                    Prob: <strong className="text-foreground">{formatPercentage(sc.probability)}</strong>
                   </span>
                 </div>
 

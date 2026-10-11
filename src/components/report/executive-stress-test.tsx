@@ -1,4 +1,5 @@
 import type { AuvoraReportData } from "@/lib/ai/schemas";
+import { formatPercentage } from "@/lib/utils";
 
 interface ExecutiveStressTestProps {
   report: AuvoraReportData;
@@ -74,7 +75,7 @@ export function ExecutiveStressTest({ report }: ExecutiveStressTestProps) {
             Confidence
           </span>
           <div className="text-xl font-bold text-foreground">
-            {final_stress_test.confidence}%
+            {formatPercentage(final_stress_test.confidence)}
           </div>
         </div>
 
