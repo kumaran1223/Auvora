@@ -16,7 +16,11 @@ const NAV_ITEMS = [
   { id: "conclusion", label: "Final Stress Test" },
 ];
 
-export function ReportNavigation() {
+interface ReportNavigationProps {
+  lockedIds?: string[];
+}
+
+export function ReportNavigation({ lockedIds = [] }: ReportNavigationProps) {
   const [activeId, setActiveId] = useState("overview");
   const navContainerRef = useRef<HTMLDivElement>(null);
 
@@ -84,18 +88,34 @@ export function ReportNavigation() {
       >
         {NAV_ITEMS.map((item) => {
           const isActive = activeId === item.id;
+          const isLocked = lockedIds.includes(item.id);
           return (
             <button
               key={item.id}
               id={`nav-tab-${item.id}`}
               onClick={() => scrollToSection(item.id)}
-              className={`whitespace-nowrap rounded-md px-3 py-1.5 transition ${
+              className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-md px-3 py-1.5 transition ${
                 isActive
                   ? "bg-muted text-foreground font-semibold shadow-sm"
                   : "text-muted-foreground hover:bg-muted/50 hover:text-foreground"
               }`}
             >
-              {item.label}
+              <span>{item.label}</span>
+              {isLocked && (
+                <svg
+                  className="h-3 w-3 text-amber-400/80"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"
+                  />
+                </svg>
+              )}
             </button>
           );
         })}

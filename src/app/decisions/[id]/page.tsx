@@ -20,6 +20,7 @@ import { ExecutiveStressTest } from "@/components/report/executive-stress-test";
 import { AssumptionRiskMap } from "@/components/report/assumption-risk-map";
 import { EvidenceGaps } from "@/components/report/evidence-gaps";
 import { BlindSpots } from "@/components/report/blind-spots";
+import { LockedFeatureCard } from "@/components/report/locked-feature-card";
 import { StakeholderAnalysis } from "@/components/report/stakeholder-analysis";
 import { RiskAnalysis } from "@/components/report/risk-analysis";
 import { ConsequenceChains } from "@/components/report/consequence-chains";
@@ -155,7 +156,11 @@ export default async function DecisionDetailPage({ params }: DecisionDetailPageP
       </div>
 
       {/* Sticky Report Navigation (if report exists) */}
-      {parsedReport && <ReportNavigation />}
+      {parsedReport && (
+        <ReportNavigation
+          lockedIds={isFree ? ["blind-spots", "alternatives", "kill-questions"] : []}
+        />
+      )}
 
       {/* Report Content / Loading / Empty State Area */}
       <div className="mx-auto max-w-7xl px-6 pt-8 space-y-16">
@@ -190,13 +195,43 @@ export default async function DecisionDetailPage({ params }: DecisionDetailPageP
               <div className="animate-fade-in-up" style={{ animationDelay: '0ms' }}><ExecutiveStressTest report={parsedReport} /></div>
               <div className="animate-fade-in-up" style={{ animationDelay: '60ms' }}><AssumptionRiskMap report={parsedReport} /></div>
               <div className="animate-fade-in-up" style={{ animationDelay: '120ms' }}><EvidenceGaps report={parsedReport} /></div>
-              <div className="animate-fade-in-up" style={{ animationDelay: '180ms' }}>{isFree ? <LockedFeatureCard title="Blind Spots" description="Critical risks you might be ignoring because of cognitive bias." /> : <BlindSpots report={parsedReport} />}</div>
+              <div className="animate-fade-in-up" style={{ animationDelay: '180ms' }}>
+                {isFree ? (
+                  <LockedFeatureCard
+                    id="blind-spots"
+                    title="Blind Spots"
+                    description="Factors that could materially affect the decision but may be easy to overlook due to cognitive bias."
+                  />
+                ) : (
+                  <BlindSpots report={parsedReport} />
+                )}
+              </div>
               <div className="animate-fade-in-up" style={{ animationDelay: '240ms' }}><StakeholderAnalysis report={parsedReport} /></div>
               <div className="animate-fade-in-up" style={{ animationDelay: '300ms' }}><RiskAnalysis report={parsedReport} /></div>
               <div className="animate-fade-in-up" style={{ animationDelay: '300ms' }}><ConsequenceChains report={parsedReport} /></div>
               <div className="animate-fade-in-up" style={{ animationDelay: '300ms' }}><ScenarioAnalysis report={parsedReport} /></div>
-              <div className="animate-fade-in-up" style={{ animationDelay: '300ms' }}>{isFree ? <LockedFeatureCard title="Alternative Paths" description="Better or safer ways to achieve your core goal." /> : <AlternativePaths report={parsedReport} />}</div>
-              <div className="animate-fade-in-up" style={{ animationDelay: '300ms' }}>{isFree ? <LockedFeatureCard title="Kill Questions" description="Critical questions designed to challenge the decision and expose deal-breaker risks." /> : <KillQuestions report={parsedReport} />}</div>
+              <div className="animate-fade-in-up" style={{ animationDelay: '300ms' }}>
+                {isFree ? (
+                  <LockedFeatureCard
+                    id="alternatives"
+                    title="Alternative Paths"
+                    description="Comparing the original decision against realistic alternative choices and delay/do-nothing options."
+                  />
+                ) : (
+                  <AlternativePaths report={parsedReport} />
+                )}
+              </div>
+              <div className="animate-fade-in-up" style={{ animationDelay: '300ms' }}>
+                {isFree ? (
+                  <LockedFeatureCard
+                    id="kill-questions"
+                    title="Questions You Should Answer Before You Commit"
+                    description="Critical questions designed to challenge the decision and expose deal-breaker risks."
+                  />
+                ) : (
+                  <KillQuestions report={parsedReport} />
+                )}
+              </div>
               <div className="animate-fade-in-up" style={{ animationDelay: '300ms' }}><FinalStressTest report={parsedReport} /></div>
             </>
         )}
@@ -216,31 +251,6 @@ export default async function DecisionDetailPage({ params }: DecisionDetailPageP
         />
       </div>
     </main>
-  );
-}
-
-
-
-function LockedFeatureCard({ title, description }: { title: string; description: string }) {
-  return (
-    <section className="scroll-mt-24 space-y-6">
-      <div className="space-y-1">
-        <h2 className="text-2xl font-bold tracking-tight text-white">{title}</h2>
-        <p className="text-base text-zinc-400">{description}</p>
-      </div>
-      <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-zinc-800 bg-zinc-900/30 p-8 text-center space-y-4">
-        <div className="rounded-full bg-zinc-800 p-3">
-          <svg className="w-6 h-6 text-zinc-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" /></svg>
-        </div>
-        <div className="space-y-1 max-w-sm">
-          <h3 className="text-lg font-semibold text-white">Available with Pro</h3>
-          <p className="text-sm text-zinc-400">Unlock this section to see deeper analysis for this decision.</p>
-        </div>
-        <Link href="/pricing" className="mt-2 inline-flex rounded-md bg-white px-4 py-2 text-sm font-medium text-zinc-950 transition hover:bg-zinc-200 focus:outline-none focus:ring-2 focus:ring-zinc-400">
-          Unlock with Pro
-        </Link>
-      </div>
-    </section>
   );
 }
 
