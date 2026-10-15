@@ -8,6 +8,7 @@ import {
   getDecisionById,
 } from "@/lib/db/decisions";
 import type { DecisionStatus } from "@/types/database";
+import { validateDecisionContent } from "@/lib/security/decision-validation";
 
 export async function createDecisionAction(formData: FormData) {
   try {
@@ -26,8 +27,9 @@ export async function createDecisionAction(formData: FormData) {
     const affectedBy = (formData.get("affected_by") as string | null)?.trim();
     const affectedByCustom = (formData.get("affected_by_custom") as string | null)?.trim();
 
-    if (!title || !description) {
-      return { error: "Title and description are required fields." };
+    const validation = validateDecisionContent(title, description);
+    if (!validation.valid || !title || !description) {
+      return { error: validation.error || "Title and description are required fields." };
     }
 
     if (whyNow) {
@@ -79,8 +81,9 @@ export async function updateDecisionAction(decisionId: string, formData: FormDat
     const successDefinition =
       (formData.get("success_definition") as string | null)?.trim() || null;
 
-    if (!title || !description) {
-      return { error: "Title and description are required fields." };
+    const validation = validateDecisionContent(title, description);
+    if (!validation.valid) {
+      return { error: validation.error || "Title and description are required fields." };
     }
 
     const budget = budgetRaw && !isNaN(Number(budgetRaw)) ? Number(budgetRaw) : null;
