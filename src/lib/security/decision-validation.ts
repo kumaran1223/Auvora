@@ -136,11 +136,27 @@ function countSemanticUnits(text: string): number {
   if (!clean) return 0;
 
   // If Intl.Segmenter is available (Node.js 16+, modern browsers)
-  if (typeof Intl !== "undefined" && typeof (Intl as any).Segmenter === "function") {
+  interface WordSegmentData {
+    segment: string;
+    index: number;
+    input: string;
+    isWordLike?: boolean;
+  }
+
+  interface TextSegmenter {
+    segment(input: string): Iterable<WordSegmentData>;
+  }
+
+  interface SegmenterConstructor {
+    new (locales?: string | string[], options?: { granularity?: "grapheme" | "word" | "sentence" }): TextSegmenter;
+  }
+
+  const intlWithSegmenter = Intl as unknown as { Segmenter?: SegmenterConstructor };
+  if (typeof intlWithSegmenter.Segmenter === "function") {
     try {
-      const segmenter = new (Intl as any).Segmenter(undefined, { granularity: "word" });
+      const segmenter = new intlWithSegmenter.Segmenter(undefined, { granularity: "word" });
       const segments = Array.from(segmenter.segment(clean));
-      const wordSegments = segments.filter((s: any) => s.isWordLike);
+      const wordSegments = segments.filter((s) => Boolean(s.isWordLike));
       return wordSegments.length;
     } catch {
       // Fallback below if segmenter encounters any runtime issue
