@@ -9,10 +9,10 @@ export function AssumptionRiskMap({ report }: AssumptionRiskMapProps) {
   const { assumptions } = report;
 
   const classificationLabels: Record<string, { label: string; style: string }> = {
-    known: { label: "Known Fact", style: "bg-emerald-500/10 text-emerald-400 border-emerald-500/30" },
-    assumed: { label: "Assumed", style: "bg-blue-500/10 text-blue-400 border-blue-500/30" },
-    unknown: { label: "Unknown", style: "bg-amber-500/10 text-amber-400 border-amber-500/30" },
-    needs_verification: { label: "Needs Verification", style: "bg-red-500/10 text-red-400 border-red-500/30" },
+    known: { label: "Stated by User", style: "bg-emerald-500/10 text-emerald-400 border-emerald-500/30" },
+    assumed: { label: "Working Assumption", style: "bg-blue-500/10 text-blue-400 border-blue-500/30" },
+    unknown: { label: "Information Missing", style: "bg-amber-500/10 text-amber-400 border-amber-500/30" },
+    needs_verification: { label: "Verify Before Committing", style: "bg-red-500/10 text-red-400 border-red-500/30" },
   };
 
   const impactStyles: Record<string, string> = {
@@ -27,7 +27,7 @@ export function AssumptionRiskMap({ report }: AssumptionRiskMapProps) {
       <div className="space-y-1">
         <h2 className="text-2xl font-bold tracking-tight text-foreground">Assumption Risk Map</h2>
         <p className="text-base text-muted-foreground">
-          Every major decision depends on assumptions. Auvora identifies which ones could change the outcome.
+          Every major decision depends on assumptions. Auvora distinguishes user-provided context from AI inferences and information requiring verification.
         </p>
       </div>
 

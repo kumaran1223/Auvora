@@ -3,12 +3,19 @@ import { requireActiveUser } from "@/lib/security/moderation";
 import { getAdminSupabaseClient } from "@/lib/supabase/admin";
 import { getDecisionById, updateDecision } from "@/lib/db/decisions";
 import { normalizeDecisionContext } from "@/lib/ai/types";
-import { runAuvoraAnalysis } from "@/lib/ai/engine";
+import {
+  runAuvoraAnalysis,
+  evaluateDecisionReadiness,
+  isDailyQuotaExhaustionError,
+  isTransientGeminiError,
+  isAuthGeminiError,
+} from "@/lib/ai/engine";
 import { reserveAnalysisSlot, releaseAnalysisSlot } from "@/lib/entitlements";
 import { checkAiRateLimit } from "@/lib/security/rate-limit";
+import { validateDecisionContent } from "@/lib/security/decision-validation";
 
 export async function POST(
-  _request: Request,
+  request: Request,
   context: { params: Promise<{ id: string }> }
 ) {
   const t_total_start = performance.now();
@@ -20,6 +27,19 @@ export async function POST(
   let userId = "";
 
   try {
+    // 0. Parse optional JSON request body
+    let requestBody: {
+      skip_clarification?: boolean;
+      clarification_answers?: Record<string, string>;
+    } = {};
+    try {
+      if (request.headers.get("content-type")?.includes("application/json")) {
+        requestBody = await request.json();
+      }
+    } catch {
+      // Body is optional
+    }
+
     // 1. Authenticate user sequentially
     const { user, isBlocked, supabase } = await requireActiveUser();
     if (isBlocked) { return NextResponse.json({ error: "Account blocked." }, { status: 403 }); }
@@ -47,6 +67,16 @@ export async function POST(
     }
     console.log(`[AI LATENCY] auth-loading: ${Math.round(performance.now() - t_auth_load_start)}ms (status: success)`);
 
+    // 2.5. Validate decision content quality before reserving quota or calling AI
+    const contentValidation = validateDecisionContent(decision.title, decision.description);
+    if (!contentValidation.valid) {
+      console.log(`[AI VALIDATION FAILED] decisionId: ${decisionId}, reason: ${contentValidation.error}`);
+      return NextResponse.json(
+        { error: contentValidation.error || "Decision details are insufficient for analysis." },
+        { status: 422 }
+      );
+    }
+
     // 3. Prevent duplicate concurrent requests if already analyzing
     if (decision.status === "analyzing") {
       console.log(`[AI LATENCY] total: ${Math.round(performance.now() - t_total_start)}ms (status: failed)`);
@@ -67,6 +97,41 @@ export async function POST(
           headers: { "Retry-After": String(rateLimit.retryAfter || 60) }
         }
       );
+    }
+
+    // 3.8. Pre-Analysis Clarification Gate:
+    // If user has NOT explicitly skipped clarification and has NOT provided clarification answers,
+    // evaluate decision readiness without reserving or decrementing quota.
+    const hasAnswers = requestBody.clarification_answers && Object.keys(requestBody.clarification_answers).length > 0;
+    const shouldCheckReadiness = !requestBody.skip_clarification && !hasAnswers;
+
+    if (shouldCheckReadiness) {
+      const initialContext = normalizeDecisionContext(decision);
+      const readiness = await evaluateDecisionReadiness(initialContext);
+
+      if (!readiness.is_ready && readiness.clarification_questions.length > 0) {
+        // Return 200 with clarification_required flag WITHOUT reserving quota or changing status
+        return NextResponse.json({
+          clarification_required: true,
+          reason: readiness.reason,
+          questions: readiness.clarification_questions,
+        });
+      }
+    }
+
+    // Append clarification answers to the description if supplied.
+    // Format answers directly under user statements without repeating the AI question text
+    // as full user provenance, ensuring the provenance guard only treats the user's answers as stated facts.
+    let activeDescription = decision.description;
+    if (hasAnswers) {
+      const answersText = Object.entries(requestBody.clarification_answers!)
+        .filter(([_, ans]) => typeof ans === "string" && ans.trim().length > 0)
+        .map(([_, ans]) => ans.trim())
+        .join("\n\n");
+
+      if (answersText) {
+        activeDescription = `${decision.description}\n\n[Clarification Answers Provided by User]:\n${answersText}`;
+      }
     }
 
     // 4. Reserve analysis slot (monthly quota check)
@@ -96,7 +161,10 @@ export async function POST(
     await updateDecision(decisionId, { status: "analyzing" });
 
     // 6. Normalize context & run AI analysis
-    const normalizedContext = normalizeDecisionContext(decision);
+    const normalizedContext = normalizeDecisionContext({
+      ...decision,
+      description: activeDescription,
+    });
     
     // 7a. Initiate check for existing report concurrently with AI generation
     const adminClient = getAdminSupabaseClient();
@@ -244,17 +312,27 @@ export async function POST(
     const isGlobalQuotaExhausted = err instanceof Error && err.name === "GlobalProviderQuotaExhaustedError";
     const isGlobalGuardError = err instanceof Error && err.name === "GlobalProviderGuardError";
     const isAiExecutionFailure = err instanceof Error && err.message.includes("AI Analysis Execution Failed");
-    const isTimeout = err instanceof Error && err.message.toLowerCase().includes("timeout");
-    
+    const isDailyQuota = isDailyQuotaExhaustionError(err);
+    const isTransient = isTransientGeminiError(err);
+    const isAuth = isAuthGeminiError(err);
+    const isTimeout =
+      (err instanceof Error && (err.name === "AbortError" || err.message.toLowerCase().includes("aborted") || err.message.toLowerCase().includes("timeout")));
+
     let errorMessage = "AI analysis failed. Please verify configuration and try again.";
     let statusCode = 500;
-    
-    if (isGlobalQuotaExhausted || isGlobalGuardError) {
-      errorMessage = "Auvora's AI analysis is temporarily unavailable. Please try again later.";
+
+    if (isGlobalQuotaExhausted || isGlobalGuardError || isDailyQuota) {
+      errorMessage = "Auvora's AI analysis is temporarily unavailable due to high demand. Please try again later.";
       statusCode = 503;
-    } else if (isAiExecutionFailure) {
-      errorMessage = "Auvora couldn't complete the stress-test right now. Please try again in a moment.";
-      statusCode = isTimeout ? 504 : 503;
+    } else if (isAuth) {
+      errorMessage = "AI service authentication error. Please contact support or check configuration.";
+      statusCode = 502;
+    } else if (isTimeout) {
+      errorMessage = "The AI service timed out while processing the request. Please try again.";
+      statusCode = 504;
+    } else if (isTransient || isAiExecutionFailure) {
+      errorMessage = "Auvora couldn't complete the evaluation right now. Please try again in a moment.";
+      statusCode = 503;
     }
     console.log(`[AI LATENCY] total: ${Math.round(performance.now() - t_total_start)}ms (status: failed)`);
 

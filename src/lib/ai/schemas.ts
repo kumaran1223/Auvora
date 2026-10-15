@@ -8,6 +8,7 @@ export const AssumptionSchema = z.object({
   classification: z.enum(["known", "assumed", "unknown", "needs_verification"]),
   why_it_matters: z.string().max(800),
   verification_action: z.string().max(800),
+  source_quote: z.string().max(800).nullable().optional(),
 });
 
 export const EvidenceGapSchema = z.object({
@@ -108,6 +109,21 @@ export const AuvoraReportSchema = z.object({
   kill_questions: z.array(z.string().max(800)).max(3),
   final_stress_test: FinalStressTestSchema,
 });
+
+export const ClarificationQuestionSchema = z.object({
+  id: z.string(),
+  question: z.string().max(800),
+  why_it_matters: z.string().max(800),
+  target_uncertainty: z.string().max(800),
+});
+
+export const DecisionReadinessSchema = z.object({
+  is_ready: z.boolean(),
+  reason: z.string().max(800),
+  clarification_questions: z.array(ClarificationQuestionSchema).max(3),
+});
+
+export type DecisionReadinessData = z.infer<typeof DecisionReadinessSchema>;
 
 export type AuvoraReportData = z.infer<typeof AuvoraReportSchema>;
 
