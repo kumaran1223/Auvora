@@ -14,7 +14,7 @@ import {
 import { ArchiveButton } from "@/components/decisions/archive-button";
 import { DeleteModal } from "@/components/decisions/delete-modal";
 import { ReanalyzeDialog } from "@/components/decisions/reanalyze-dialog";
-import { AnalysisPoller } from "@/components/decisions/analysis-poller";
+import { WaitingGameRunner } from "@/components/decisions/waiting-game-runner";
 import { ReportNavigation } from "@/components/report/report-navigation";
 import { ExecutiveStressTest } from "@/components/report/executive-stress-test";
 import { AssumptionRiskMap } from "@/components/report/assumption-risk-map";
@@ -165,20 +165,8 @@ export default async function DecisionDetailPage({ params }: DecisionDetailPageP
       {/* Report Content / Loading / Empty State Area */}
       <div className="mx-auto max-w-7xl px-6 pt-8 space-y-16">
         {decision.status === "analyzing" ? (
-          /* Loading State */
-          <div className="flex min-h-[300px] flex-col items-center justify-center rounded-xl border border-blue-500/30 bg-blue-950/20 p-8 text-center space-y-4">
-            <AnalysisPoller />
-            <div className="flex items-center space-x-3 text-blue-400">
-              <svg className="animate-spin h-6 w-6 text-blue-400" viewBox="0 0 24 24" fill="none">
-                <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z" />
-              </svg>
-              <h3 className="text-lg font-bold text-white">Stress-testing your decision...</h3>
-            </div>
-            <p className="max-w-md text-sm text-zinc-300 leading-relaxed">
-              Auvora is examining assumptions, evidence gaps, blind spots, risks, second-order consequences, and possible outcomes.
-            </p>
-          </div>
+          /* Interactive Analysis Waiting Runner */
+          <WaitingGameRunner decisionId={decision.id} />
         ) : !parsedReport ? (
           /* Empty State */
           <div className="flex min-h-[320px] flex-col items-center justify-center rounded-xl border border-dashed border-zinc-800 bg-zinc-900/20 p-8 text-center space-y-5">

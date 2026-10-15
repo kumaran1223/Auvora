@@ -30,6 +30,12 @@ export function ReanalyzeDialog({
     setError(null);
 
     try {
+      // Trigger an immediate page refresh shortly after POST begins so the page
+      // reads the persisted status: "analyzing" and renders WaitingGameRunner
+      setTimeout(() => {
+        router.refresh();
+      }, 150);
+
       const res = await fetch(`/api/decisions/${decisionId}/analyze`, {
         method: "POST",
         headers: {
@@ -54,6 +60,7 @@ export function ReanalyzeDialog({
         setError(data.error || "Failed to analyze decision.");
         setLoading(false);
         setIsOpen(false);
+        router.refresh();
         return;
       }
 
@@ -67,6 +74,7 @@ export function ReanalyzeDialog({
       setError("An unexpected error occurred during analysis.");
       setLoading(false);
       setIsOpen(false);
+      router.refresh();
     }
   };
 

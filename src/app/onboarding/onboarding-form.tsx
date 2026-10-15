@@ -7,9 +7,17 @@ import { getSafeRedirectUrl } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import {
+  WelcomePrismIllustration,
+  GoalsTargetIllustration,
+  PrioritiesCompassIllustration,
+  ProfileOrganizationIllustration,
+  DiscoverySignalsIllustration,
+  JourneyVelocityIllustration,
+} from "@/components/onboarding/onboarding-illustrations";
 
 const CheckIcon = ({ className }: { className?: string }) => (
-  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className={className}>
     <polyline points="20 6 9 17 4 12"></polyline>
   </svg>
 );
@@ -51,6 +59,7 @@ const UPGRADE_OPTIONS = [
 export function OnboardingForm() {
   const router = useRouter();
   const [step, setStep] = useState<Step>(1);
+  const [direction, setDirection] = useState<"forward" | "backward">("forward");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
@@ -106,11 +115,13 @@ export function OnboardingForm() {
     }
     if (step === 5 && !discoverySource) return setError("Please select how you discovered Auvora.");
     setError("");
+    setDirection("forward");
     setStep((prev) => (prev + 1) as Step);
   };
 
   const handleBack = () => {
     setError("");
+    setDirection("backward");
     setStep((prev) => (prev - 1) as Step);
   };
 
@@ -162,34 +173,65 @@ export function OnboardingForm() {
   };
 
   return (
-    <div className="space-y-8 rounded-2xl border border-border bg-card p-6 sm:p-10 shadow-2xl transition-all duration-300">
-      <div className="space-y-3 border-b border-border pb-6 transition-opacity duration-300">
-        <div className="flex items-center justify-between text-sm font-semibold uppercase tracking-wider text-primary">
-          <span>Step {step} of 6</span>
-          <span className="text-muted-foreground">{Math.round((step / 6) * 100)}%</span>
+    <div className="relative overflow-hidden space-y-8 rounded-2xl border border-border bg-card p-6 sm:p-10 shadow-2xl transition-all duration-300">
+      {/* Subtle ambient gradient backdrop */}
+      <div className="pointer-events-none absolute -top-24 -right-24 h-56 w-56 rounded-full bg-primary/5 blur-3xl" />
+      <div className="pointer-events-none absolute -bottom-24 -left-24 h-56 w-56 rounded-full bg-amber-500/5 blur-3xl" />
+
+      {/* Header & Animated Progress Bar */}
+      <div className="relative space-y-3 border-b border-border pb-6 transition-opacity duration-300">
+        <div className="flex items-center justify-between text-xs sm:text-sm font-semibold uppercase tracking-wider text-primary">
+          <span className="flex items-center gap-2">
+            <span className="inline-block h-2 w-2 rounded-full bg-amber-400" />
+            Step {step} of 6
+          </span>
+          <span className="font-mono text-xs text-muted-foreground">{Math.round((step / 6) * 100)}%</span>
         </div>
-        <div className="h-2 w-full overflow-hidden rounded-full bg-secondary" role="progressbar" aria-valuenow={(step / 6) * 100} aria-valuemin={0} aria-valuemax={100}>
-          <div className="h-full bg-primary transition-all duration-500 ease-in-out" style={{ width: `${(step / 6) * 100}%` }} />
+        <div className="h-1.5 w-full overflow-hidden rounded-full bg-secondary" role="progressbar" aria-valuenow={(step / 6) * 100} aria-valuemin={0} aria-valuemax={100}>
+          <div
+            className="h-full bg-gradient-to-r from-primary/80 to-primary transition-all duration-500 ease-out"
+            style={{ width: `${(step / 6) * 100}%` }}
+          />
         </div>
       </div>
 
-      <div className="animate-in fade-in slide-in-from-bottom-2 duration-500 fill-mode-backwards motion-reduce:transition-none motion-reduce:animate-none" key={step}>
+      {/* Main Slide Content with Directional Transitions */}
+      <div
+        className={direction === "forward" ? "animate-slide-forward" : "animate-slide-backward"}
+        key={step}
+      >
+        {/* SLIDE 1: WELCOME */}
         {step === 1 && (
-          <div className="space-y-8 text-center py-4">
-            <div className="space-y-4">
+          <div className="space-y-8 text-center py-2 sm:py-4">
+            <div className="flex justify-center">
+              <WelcomePrismIllustration className="w-20 h-20 sm:w-24 sm:h-24" />
+            </div>
+
+            <div className="space-y-3">
+              <span className="inline-flex items-center rounded-full border border-amber-500/30 bg-amber-500/10 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-amber-400">
+                Decision Intelligence
+              </span>
               <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-foreground">
                 Welcome to Auvora
               </h1>
-              <p className="text-xl text-muted-foreground font-medium">
+              <p className="text-lg sm:text-xl text-muted-foreground font-medium max-w-lg mx-auto">
                 AI that challenges the decision — not just answers the question.
               </p>
             </div>
-            <p className="text-base text-muted-foreground max-w-lg mx-auto leading-relaxed">
+
+            <p className="text-sm sm:text-base text-muted-foreground max-w-lg mx-auto leading-relaxed">
               Auvora helps you stress-test important business decisions by exposing assumptions, evidence gaps, risks, blind spots, and consequences before you commit.
             </p>
-            <div className="pt-4 flex flex-col sm:flex-row gap-4 items-center justify-center">
-              <Button size="lg" onClick={handleNext} className="w-full sm:w-auto">Let&apos;s get started</Button>
-              <Button size="lg" variant="outline" className="w-full sm:w-auto" onClick={() => {
+
+            <div className="pt-2 flex flex-col sm:flex-row gap-3 sm:gap-4 items-center justify-center">
+              <Button size="lg" onClick={handleNext} className="w-full sm:w-auto font-semibold shadow-sm hover:shadow">
+                Let&apos;s get started →
+              </Button>
+              <Button
+                size="lg"
+                variant="outline"
+                className="w-full sm:w-auto"
+                onClick={() => {
                   const nextParam = new URLSearchParams(window.location.search).get("next");
                   if (nextParam) {
                     const safeNext = getSafeRedirectUrl(nextParam, "");
@@ -199,82 +241,189 @@ export function OnboardingForm() {
                     }
                   }
                   router.push("/signup");
-                }}>
+                }}
+              >
                 Skip
               </Button>
             </div>
           </div>
         )}
 
+        {/* SLIDE 2: GOALS */}
         {step === 2 && (
           <div className="space-y-6">
-            <div className="space-y-2">
-              <h2 className="text-2xl font-bold tracking-tight text-foreground">What do you want Auvora to help you with?</h2>
-              <p className="text-sm text-muted-foreground">Select all that apply.</p>
+            <div className="flex items-start gap-4">
+              <div className="hidden sm:flex shrink-0">
+                <GoalsTargetIllustration className="w-12 h-12" />
+              </div>
+              <div className="space-y-1">
+                <div className="flex items-center gap-2">
+                  <span className="text-xs font-bold uppercase tracking-wider text-amber-400">Goals</span>
+                </div>
+                <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
+                  What do you want Auvora to help you with?
+                </h2>
+                <p className="text-sm text-muted-foreground">Select all that apply.</p>
+              </div>
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              {GOALS_OPTIONS.map((option) => (
-                <button
-                  key={option}
-                  onClick={() => toggleSelection(goals, option, setGoals)}
-                  className={"flex items-center justify-between rounded-xl border p-4 text-left transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-ring active:scale-[0.98] motion-reduce:transition-none motion-reduce:transform-none " + (goals.includes(option) ? "border-primary bg-primary/10 text-foreground" : "border-border bg-transparent hover:bg-accent text-muted-foreground")}
-                >
-                  <span className="text-base font-medium">{option}</span>
-                  {goals.includes(option) && <CheckIcon className="h-5 w-5 text-primary" />}
-                </button>
-              ))}
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+              {GOALS_OPTIONS.map((option) => {
+                const isSelected = goals.includes(option);
+                return (
+                  <button
+                    key={option}
+                    type="button"
+                    onClick={() => toggleSelection(goals, option, setGoals)}
+                    className={
+                      "group flex items-center justify-between rounded-xl border p-4 text-left transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-ring active:scale-[0.99] " +
+                      (isSelected
+                        ? "border-primary bg-primary/10 text-foreground shadow-sm ring-1 ring-primary/30"
+                        : "border-border bg-card/60 hover:border-zinc-700 hover:bg-muted/40 text-muted-foreground hover:text-foreground")
+                    }
+                  >
+                    <span className="text-sm sm:text-base font-medium">{option}</span>
+                    <span
+                      className={
+                        "flex h-5 w-5 shrink-0 items-center justify-center rounded-md border transition-colors " +
+                        (isSelected
+                          ? "border-primary bg-primary text-primary-foreground"
+                          : "border-muted-foreground/30 group-hover:border-muted-foreground/60")
+                      }
+                    >
+                      {isSelected && <CheckIcon className="h-3.5 w-3.5 stroke-[3]" />}
+                    </span>
+                  </button>
+                );
+              })}
             </div>
           </div>
         )}
 
+        {/* SLIDE 3: PRIORITIES */}
         {step === 3 && (
           <div className="space-y-6">
-            <div className="space-y-2">
-              <h2 className="text-2xl font-bold tracking-tight text-foreground">What matters most when you&apos;re making an important decision?</h2>
-              <p className="text-sm text-muted-foreground">Select all that apply.</p>
+            <div className="flex items-start gap-4">
+              <div className="hidden sm:flex shrink-0">
+                <PrioritiesCompassIllustration className="w-12 h-12" />
+              </div>
+              <div className="space-y-1">
+                <div className="flex items-center gap-2">
+                  <span className="text-xs font-bold uppercase tracking-wider text-amber-400">Priorities</span>
+                </div>
+                <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
+                  What matters most when you&apos;re making an important decision?
+                </h2>
+                <p className="text-sm text-muted-foreground">Select all that apply.</p>
+              </div>
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              {PRIORITIES_OPTIONS.map((option) => (
-                <button
-                  key={option}
-                  onClick={() => toggleSelection(priorities, option, setPriorities)}
-                  className={"flex items-center justify-between rounded-xl border p-4 text-left transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-ring active:scale-[0.98] motion-reduce:transition-none motion-reduce:transform-none " + (priorities.includes(option) ? "border-primary bg-primary/10 text-foreground" : "border-border bg-transparent hover:bg-accent text-muted-foreground")}
-                >
-                  <span className="text-base font-medium">{option}</span>
-                  {priorities.includes(option) && <CheckIcon className="h-5 w-5 text-primary" />}
-                </button>
-              ))}
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+              {PRIORITIES_OPTIONS.map((option) => {
+                const isSelected = priorities.includes(option);
+                return (
+                  <button
+                    key={option}
+                    type="button"
+                    onClick={() => toggleSelection(priorities, option, setPriorities)}
+                    className={
+                      "group flex items-center justify-between rounded-xl border p-4 text-left transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-ring active:scale-[0.99] " +
+                      (isSelected
+                        ? "border-primary bg-primary/10 text-foreground shadow-sm ring-1 ring-primary/30"
+                        : "border-border bg-card/60 hover:border-zinc-700 hover:bg-muted/40 text-muted-foreground hover:text-foreground")
+                    }
+                  >
+                    <span className="text-sm sm:text-base font-medium">{option}</span>
+                    <span
+                      className={
+                        "flex h-5 w-5 shrink-0 items-center justify-center rounded-md border transition-colors " +
+                        (isSelected
+                          ? "border-primary bg-primary text-primary-foreground"
+                          : "border-muted-foreground/30 group-hover:border-muted-foreground/60")
+                      }
+                    >
+                      {isSelected && <CheckIcon className="h-3.5 w-3.5 stroke-[3]" />}
+                    </span>
+                  </button>
+                );
+              })}
             </div>
           </div>
         )}
 
+        {/* SLIDE 4: PROFILE */}
         {step === 4 && (
           <div className="space-y-6">
-            <div className="space-y-2">
-              <h2 className="text-2xl font-bold tracking-tight text-foreground">Tell us a bit about you</h2>
-              <p className="text-sm text-muted-foreground">We use this to tailor risk scenarios to your industry.</p>
+            <div className="flex items-start gap-4">
+              <div className="hidden sm:flex shrink-0">
+                <ProfileOrganizationIllustration className="w-12 h-12" />
+              </div>
+              <div className="space-y-1">
+                <div className="flex items-center gap-2">
+                  <span className="text-xs font-bold uppercase tracking-wider text-amber-400">Context</span>
+                </div>
+                <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
+                  Tell us a bit about you
+                </h2>
+                <p className="text-sm text-muted-foreground">
+                  We use this to tailor risk scenarios to your industry.
+                </p>
+              </div>
             </div>
-            <div className="space-y-4">
+
+            <div className="space-y-4 pt-1">
               <div className="space-y-1.5">
-                <Label htmlFor="fullName">Full name <span className="text-destructive">*</span></Label>
-                <Input id="fullName" type="text" value={fullName} onChange={(e) => setFullName(e.target.value)} placeholder="Jane Doe" />
+                <Label htmlFor="fullName" className="text-xs font-semibold text-foreground">
+                  Full name <span className="text-destructive">*</span>
+                </Label>
+                <Input
+                  id="fullName"
+                  type="text"
+                  value={fullName}
+                  onChange={(e) => setFullName(e.target.value)}
+                  placeholder="Jane Doe"
+                  className="bg-card/60 focus:bg-card"
+                />
               </div>
+
               <div className="space-y-1.5">
-                <Label htmlFor="companyName">Company name <span className="text-muted-foreground font-normal">(Optional)</span></Label>
-                <Input id="companyName" type="text" value={companyName} onChange={(e) => setCompanyName(e.target.value)} placeholder="Acme Corp" />
+                <Label htmlFor="companyName" className="text-xs font-semibold text-foreground">
+                  Company name <span className="text-muted-foreground font-normal">(Optional)</span>
+                </Label>
+                <Input
+                  id="companyName"
+                  type="text"
+                  value={companyName}
+                  onChange={(e) => setCompanyName(e.target.value)}
+                  placeholder="Acme Corp"
+                  className="bg-card/60 focus:bg-card"
+                />
               </div>
+
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-1.5">
-                  <Label htmlFor="industry">Industry <span className="text-destructive">*</span></Label>
-                  <Input id="industry" type="text" value={industry} onChange={(e) => setIndustry(e.target.value)} placeholder="e.g. Technology" />
+                  <Label htmlFor="industry" className="text-xs font-semibold text-foreground">
+                    Industry <span className="text-destructive">*</span>
+                  </Label>
+                  <Input
+                    id="industry"
+                    type="text"
+                    value={industry}
+                    onChange={(e) => setIndustry(e.target.value)}
+                    placeholder="e.g. Technology"
+                    className="bg-card/60 focus:bg-card"
+                  />
                 </div>
+
                 <div className="space-y-1.5">
-                  <Label htmlFor="companySize">Company size <span className="text-destructive">*</span></Label>
+                  <Label htmlFor="companySize" className="text-xs font-semibold text-foreground">
+                    Company size <span className="text-destructive">*</span>
+                  </Label>
                   <select
                     id="companySize"
                     value={companySize}
                     onChange={(e) => setCompanySize(e.target.value)}
-                    className="flex h-10 w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                    className="flex h-10 w-full rounded-md border border-input bg-card/60 px-3 py-2 text-sm text-foreground ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
                   >
                     <option value="" disabled>Select size...</option>
                     <option value="1-10">1-10 employees</option>
@@ -289,66 +438,130 @@ export function OnboardingForm() {
           </div>
         )}
 
+        {/* SLIDE 5: DISCOVERY */}
         {step === 5 && (
           <div className="space-y-6">
-            <div className="space-y-2">
-              <h2 className="text-2xl font-bold tracking-tight text-foreground">How did you discover Auvora?</h2>
+            <div className="flex items-start gap-4">
+              <div className="hidden sm:flex shrink-0">
+                <DiscoverySignalsIllustration className="w-12 h-12" />
+              </div>
+              <div className="space-y-1">
+                <div className="flex items-center gap-2">
+                  <span className="text-xs font-bold uppercase tracking-wider text-amber-400">Discovery</span>
+                </div>
+                <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
+                  How did you discover Auvora?
+                </h2>
+                <p className="text-sm text-muted-foreground">Select one option.</p>
+              </div>
             </div>
-            <div className="grid grid-cols-1 gap-3">
-              {DISCOVERY_OPTIONS.map((option) => (
-                <button
-                  key={option}
-                  onClick={() => setDiscoverySource(option)}
-                  className={"flex items-center justify-between rounded-xl border p-4 text-left transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-ring active:scale-[0.98] motion-reduce:transition-none motion-reduce:transform-none " + (discoverySource === option ? "border-primary bg-primary/10 text-foreground" : "border-border bg-transparent hover:bg-accent text-muted-foreground")}
-                >
-                  <span className="text-base font-medium">{option}</span>
-                  {discoverySource === option && <CheckIcon className="h-5 w-5 text-primary" />}
-                </button>
-              ))}
+
+            <div className="grid grid-cols-1 gap-3 pt-1">
+              {DISCOVERY_OPTIONS.map((option) => {
+                const isSelected = discoverySource === option;
+                return (
+                  <button
+                    key={option}
+                    type="button"
+                    onClick={() => setDiscoverySource(option)}
+                    className={
+                      "group flex items-center justify-between rounded-xl border p-4 text-left transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-ring active:scale-[0.99] " +
+                      (isSelected
+                        ? "border-primary bg-primary/10 text-foreground shadow-sm ring-1 ring-primary/30"
+                        : "border-border bg-card/60 hover:border-zinc-700 hover:bg-muted/40 text-muted-foreground hover:text-foreground")
+                    }
+                  >
+                    <span className="text-sm sm:text-base font-medium">{option}</span>
+                    <span
+                      className={
+                        "flex h-5 w-5 shrink-0 items-center justify-center rounded-full border transition-colors " +
+                        (isSelected
+                          ? "border-primary bg-primary text-primary-foreground"
+                          : "border-muted-foreground/30 group-hover:border-muted-foreground/60")
+                      }
+                    >
+                      {isSelected && <span className="h-2 w-2 rounded-full bg-primary-foreground" />}
+                    </span>
+                  </button>
+                );
+              })}
             </div>
           </div>
         )}
 
+        {/* SLIDE 6: INTENT / FUTURE JOURNEY */}
         {step === 6 && (
           <div className="space-y-6">
-            <div className="space-y-2">
-              <h2 className="text-2xl font-bold tracking-tight text-foreground">If Auvora becomes useful to your workflow, which sounds most like you?</h2>
+            <div className="flex items-start gap-4">
+              <div className="hidden sm:flex shrink-0">
+                <JourneyVelocityIllustration className="w-12 h-12" />
+              </div>
+              <div className="space-y-1">
+                <div className="flex items-center gap-2">
+                  <span className="text-xs font-bold uppercase tracking-wider text-amber-400">Next Steps</span>
+                </div>
+                <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
+                  If Auvora becomes useful to your workflow, which sounds most like you?
+                </h2>
+                <p className="text-sm text-muted-foreground">Select one option.</p>
+              </div>
             </div>
-            <div className="grid grid-cols-1 gap-3">
-              {UPGRADE_OPTIONS.map((option) => (
-                <button
-                  key={option}
-                  onClick={() => setUpgradeInterest(option)}
-                  className={"flex items-center justify-between rounded-xl border p-4 text-left transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-ring active:scale-[0.98] motion-reduce:transition-none motion-reduce:transform-none " + (upgradeInterest === option ? "border-primary bg-primary/10 text-foreground" : "border-border bg-transparent hover:bg-accent text-muted-foreground")}
-                >
-                  <span className="text-base font-medium">{option}</span>
-                  {upgradeInterest === option && <CheckIcon className="h-5 w-5 text-primary" />}
-                </button>
-              ))}
+
+            <div className="grid grid-cols-1 gap-3 pt-1">
+              {UPGRADE_OPTIONS.map((option) => {
+                const isSelected = upgradeInterest === option;
+                return (
+                  <button
+                    key={option}
+                    type="button"
+                    onClick={() => setUpgradeInterest(option)}
+                    className={
+                      "group flex items-center justify-between rounded-xl border p-4 text-left transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-ring active:scale-[0.99] " +
+                      (isSelected
+                        ? "border-primary bg-primary/10 text-foreground shadow-sm ring-1 ring-primary/30"
+                        : "border-border bg-card/60 hover:border-zinc-700 hover:bg-muted/40 text-muted-foreground hover:text-foreground")
+                    }
+                  >
+                    <span className="text-sm sm:text-base font-medium">{option}</span>
+                    <span
+                      className={
+                        "flex h-5 w-5 shrink-0 items-center justify-center rounded-full border transition-colors " +
+                        (isSelected
+                          ? "border-primary bg-primary text-primary-foreground"
+                          : "border-muted-foreground/30 group-hover:border-muted-foreground/60")
+                      }
+                    >
+                      {isSelected && <span className="h-2 w-2 rounded-full bg-primary-foreground" />}
+                    </span>
+                  </button>
+                );
+              })}
             </div>
           </div>
         )}
       </div>
 
+      {/* Error Alert */}
       {error && (
         <div className="rounded-md border border-destructive/50 bg-destructive/10 p-3 text-sm text-destructive animate-in fade-in slide-in-from-top-2 duration-300">
           {error}
         </div>
       )}
 
+      {/* Navigation Footer */}
       {step > 1 && (
         <div className="flex items-center justify-between pt-6 border-t border-border">
-          <Button variant="outline" onClick={handleBack} disabled={loading}>
-            Back
+          <Button variant="outline" onClick={handleBack} disabled={loading} className="px-4">
+            ← Back
           </Button>
           
           {step < 6 ? (
-            <Button onClick={handleNext}>
-              Continue
+            <Button onClick={handleNext} className="px-6 font-semibold shadow-sm">
+              Continue →
             </Button>
           ) : (
-            <Button onClick={handleSubmit} isLoading={loading}>
-              Enter Auvora
+            <Button onClick={handleSubmit} isLoading={loading} className="px-6 font-semibold shadow-sm">
+              Enter Auvora →
             </Button>
           )}
         </div>

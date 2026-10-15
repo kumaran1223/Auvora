@@ -21,12 +21,27 @@ export async function createDecisionAction(formData: FormData) {
     const successDefinition =
       (formData.get("success_definition") as string | null)?.trim() || null;
 
+    const intendedToServe = (formData.get("intended_to_serve") as string | null)?.trim();
+    const intendedToServeCustom = (formData.get("intended_to_serve_custom") as string | null)?.trim();
+    const affectedBy = (formData.get("affected_by") as string | null)?.trim();
+    const affectedByCustom = (formData.get("affected_by_custom") as string | null)?.trim();
+
     if (!title || !description) {
       return { error: "Title and description are required fields." };
     }
 
     if (whyNow) {
       description = `${description}\n\nWhy now:\n${whyNow}`;
+    }
+
+    const finalIntended = intendedToServe === "Other" && intendedToServeCustom ? intendedToServeCustom : intendedToServe;
+    if (finalIntended && finalIntended !== "") {
+      description = `${description}\n\nIntended to serve:\n${finalIntended}`;
+    }
+
+    const finalAffected = affectedBy === "Other" && affectedByCustom ? affectedByCustom : affectedBy;
+    if (finalAffected && finalAffected !== "") {
+      description = `${description}\n\nWho will be affected:\n${finalAffected}`;
     }
 
     const budget = budgetRaw && !isNaN(Number(budgetRaw)) ? Number(budgetRaw) : null;

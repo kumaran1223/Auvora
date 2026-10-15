@@ -9,12 +9,15 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
+import { DecisionTitleInfo } from "@/components/decisions/decision-title-info";
 
 export default function NewDecisionPage() {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [descLength, setDescLength] = useState(0);
   const [successLength, setSuccessLength] = useState(0);
+  const [intendedToServe, setIntendedToServe] = useState("");
+  const [affectedBy, setAffectedBy] = useState("");
   const router = useRouter();
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -27,7 +30,7 @@ export default function NewDecisionPage() {
     try {
       const res = await createDecisionAction(formData);
       if (res.success && res.decisionId) {
-        router.push(/decisions/ + res.decisionId);
+        router.push(`/decisions/${res.decisionId}`);
       } else {
         if (res.error?.includes("limit reached")) {
           setError("You have reached your limit of 1 free guest analysis. Please sign up or log in to continue.");
@@ -62,9 +65,12 @@ export default function NewDecisionPage() {
 
         <form onSubmit={handleSubmit} className="space-y-6">
           <div className="space-y-1.5">
-            <Label htmlFor="title">
-              Decision title <span className="text-destructive">*</span>
-            </Label>
+            <div className="flex items-center gap-2">
+              <Label htmlFor="title">
+                Decision title <span className="text-destructive">*</span>
+              </Label>
+              <DecisionTitleInfo />
+            </div>
             <Input
               id="title"
               name="title"
@@ -106,82 +112,72 @@ export default function NewDecisionPage() {
             />
           </div>
 
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
             <div className="space-y-1.5">
-              <Label htmlFor="industry">
-                Industry <span className="text-muted-foreground font-normal">(Optional)</span>
+              <Label htmlFor="intended_to_serve">
+                Who is this decision intended to serve? <span className="text-muted-foreground font-normal">(Optional)</span>
               </Label>
               <select
-                id="industry"
-                name="industry"
-                defaultValue=""
-                className="flex h-10 w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                id="intended_to_serve"
+                name="intended_to_serve"
+                value={intendedToServe}
+                onChange={(e) => setIntendedToServe(e.target.value)}
+                className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
               >
-                <option value="" disabled>Select industry</option>
-                <option value="Technology">Technology</option>
-                <option value="Retail">Retail</option>
-                <option value="Restaurant">Restaurant</option>
-                <option value="Professional Services">Professional Services</option>
-                <option value="E-commerce">E-commerce</option>
-                <option value="Manufacturing">Manufacturing</option>
-                <option value="Healthcare">Healthcare</option>
-                <option value="Finance">Finance</option>
-                <option value="Education">Education</option>
+                <option value="">Select primary beneficiary</option>
+                <option value="Customers / Clients">Customers / Clients</option>
+                <option value="Internal Team / Employees">Internal Team / Employees</option>
+                <option value="Leadership / Founders">Leadership / Founders</option>
+                <option value="Investors / Shareholders">Investors / Shareholders</option>
+                <option value="Partners / Vendors">Partners / Vendors</option>
                 <option value="Other">Other</option>
               </select>
+              {intendedToServe === "Other" && (
+                <div className="pt-1.5 animate-in fade-in duration-150">
+                  <Input
+                    id="intended_to_serve_custom"
+                    name="intended_to_serve_custom"
+                    type="text"
+                    required
+                    placeholder="Specify who this decision serves..."
+                    className="text-sm"
+                  />
+                </div>
+              )}
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="company_size">
-                Company size <span className="text-muted-foreground font-normal">(Optional)</span>
+              <Label htmlFor="affected_by">
+                Who will be affected by this decision? <span className="text-muted-foreground font-normal">(Optional)</span>
               </Label>
               <select
-                id="company_size"
-                name="company_size"
-                defaultValue=""
-                className="flex h-10 w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                id="affected_by"
+                name="affected_by"
+                value={affectedBy}
+                onChange={(e) => setAffectedBy(e.target.value)}
+                className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
               >
-                <option value="" disabled>Select size</option>
-                <option value="Solo">Solo</option>
-                <option value="2-10">2-10</option>
-                <option value="11-50">11-50</option>
-                <option value="51-200">51-200</option>
-                <option value="200+">200+</option>
+                <option value="">Select affected stakeholders</option>
+                <option value="Existing Customers">Existing Customers</option>
+                <option value="Frontline & Support Staff">Frontline & Support Staff</option>
+                <option value="Product & Engineering Team">Product & Engineering Team</option>
+                <option value="Sales & Operations">Sales & Operations</option>
+                <option value="Broader Market & Competitors">Broader Market & Competitors</option>
+                <option value="Multiple Cross-Functional Teams">Multiple Cross-Functional Teams</option>
+                <option value="Other">Other</option>
               </select>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <div className="space-y-1.5">
-              <Label htmlFor="budget">
-                Estimated budget <span className="text-muted-foreground font-normal">(Optional)</span>
-              </Label>
-              <Input
-                id="budget"
-                name="budget"
-                type="number"
-                step="any"
-                placeholder="e.g. 50000"
-              />
-            </div>
-
-            <div className="space-y-1.5">
-              <Label htmlFor="timeline">
-                Time horizon <span className="text-muted-foreground font-normal">(Optional)</span>
-              </Label>
-              <select
-                id="timeline"
-                name="timeline"
-                defaultValue=""
-                className="flex h-10 w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-              >
-                <option value="" disabled>Select timeframe</option>
-                <option value="Less than 1 month">Less than 1 month</option>
-                <option value="1-3 months">1-3 months</option>
-                <option value="3-6 months">3-6 months</option>
-                <option value="6-12 months">6-12 months</option>
-                <option value="1+ year">1+ year</option>
-              </select>
+              {affectedBy === "Other" && (
+                <div className="pt-1.5 animate-in fade-in duration-150">
+                  <Input
+                    id="affected_by_custom"
+                    name="affected_by_custom"
+                    type="text"
+                    required
+                    placeholder="Specify who will be affected..."
+                    className="text-sm"
+                  />
+                </div>
+              )}
             </div>
           </div>
 
@@ -200,7 +196,7 @@ export default function NewDecisionPage() {
               rows={3}
               maxLength={5000}
               onChange={(e) => setSuccessLength(e.target.value.length)}
-              placeholder="e.g. Achieving  ARR within 6 months while keeping CAC under ..."
+              placeholder="e.g. Achieving $1M ARR within 6 months while keeping CAC under $300..."
             />
           </div>
 
