@@ -1,18 +1,20 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { LimitModal } from "@/components/decisions/limit-modal";
 
 interface ReanalyzeDialogProps {
   decisionId: string;
   hasExistingReport: boolean;
+  autoStart?: boolean;
   onAnalysisSuccess?: () => void;
 }
 
 export function ReanalyzeDialog({
   decisionId,
   hasExistingReport,
+  autoStart = false,
   onAnalysisSuccess,
 }: ReanalyzeDialogProps) {
   const [isOpen, setIsOpen] = useState(false);
@@ -24,6 +26,20 @@ export function ReanalyzeDialog({
     limit: 3,
   });
   const router = useRouter();
+  const hasAutoStarted = useRef(false);
+
+  useEffect(() => {
+    if (autoStart && !hasAutoStarted.current && !hasExistingReport) {
+      hasAutoStarted.current = true;
+      // Clean query parameter from URL without full reload
+      if (typeof window !== "undefined") {
+        const url = new URL(window.location.href);
+        url.searchParams.delete("autoAnalyze");
+        window.history.replaceState({}, "", url.toString());
+      }
+      runAnalysis();
+    }
+  }, [autoStart, hasExistingReport]);
 
   const runAnalysis = async () => {
     setLoading(true);
@@ -101,8 +117,25 @@ export function ReanalyzeDialog({
             : "Stress-test with Auvora"}
         </button>
         {error && (
-          <div className="rounded border border-red-900/50 bg-red-950/40 px-3 py-1.5 text-sm text-red-400 max-w-xs text-left animate-in fade-in slide-in-from-top-1">
-            {error}
+          <div
+            data-testid="reanalysis-error-banner"
+            className="rounded border border-red-900/50 bg-red-950/40 p-3 text-sm text-red-300 max-w-md text-left animate-in fade-in slide-in-from-top-1 space-y-1.5"
+          >
+            <div className="font-semibold text-red-200">
+              {hasExistingReport ? "Re-analysis could not be completed" : "Analysis failed"}
+            </div>
+            <div className="text-xs text-red-300/90 leading-relaxed">
+              {error}
+              {hasExistingReport && " Your previous stress-test report has been preserved below."}
+            </div>
+            <button
+              type="button"
+              onClick={runAnalysis}
+              disabled={loading}
+              className="mt-1 inline-flex items-center text-xs font-semibold text-white underline hover:no-underline disabled:opacity-50"
+            >
+              Retry stress-test
+            </button>
           </div>
         )}
       </div>

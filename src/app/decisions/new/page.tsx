@@ -30,7 +30,7 @@ export default function NewDecisionPage() {
     try {
       const res = await createDecisionAction(formData);
       if (res.success && res.decisionId) {
-        router.push(`/decisions/${res.decisionId}`);
+        router.push(`/decisions/${res.decisionId}?autoAnalyze=true`);
       } else {
         if (res.error?.includes("limit reached")) {
           setError("You have reached your limit of 1 free guest analysis. Please sign up or log in to continue.");

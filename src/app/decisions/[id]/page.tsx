@@ -34,10 +34,13 @@ import { DecisionAutopsy } from "@/components/autopsy/decision-autopsy";
 
 interface DecisionDetailPageProps {
   params: Promise<{ id: string }>;
+  searchParams?: Promise<{ autoAnalyze?: string }>;
 }
 
-export default async function DecisionDetailPage({ params }: DecisionDetailPageProps) {
+export default async function DecisionDetailPage({ params, searchParams }: DecisionDetailPageProps) {
   const { id } = await params;
+  const resolvedSearchParams = searchParams ? await searchParams : undefined;
+  const autoAnalyze = resolvedSearchParams?.autoAnalyze === "true";
   const supabase = await createClient();
 
   const {
@@ -132,7 +135,11 @@ export default async function DecisionDetailPage({ params }: DecisionDetailPageP
             </div>
 
             <div>
-              <ReanalyzeDialog decisionId={decision.id} hasExistingReport={Boolean(parsedReport)} />
+              <ReanalyzeDialog
+                decisionId={decision.id}
+                hasExistingReport={Boolean(parsedReport)}
+                autoStart={autoAnalyze && !parsedReport}
+              />
             </div>
           </div>
 

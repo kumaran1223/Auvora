@@ -92,11 +92,7 @@ function getGeminiClient(): { ai: GoogleGenAI; model: string } {
     throw new Error("Gemini API key is not configured on the server.");
   }
 
-  const rawModel = (process.env["GEMINI_MODEL"] || "gemini-3.5-flash").trim();
-  let model = rawModel;
-  if (rawModel.toLowerCase().includes("flash")) {
-    model = "gemini-3.5-flash";
-  }
+  const model = (process.env["GEMINI_MODEL"] || "gemini-3.5-flash").trim();
 
   const ai = new GoogleGenAI({ apiKey });
   return { ai, model };
@@ -288,7 +284,7 @@ DECISION METADATA & CONTEXT:
 
   const maxAttempts = 3;
   let lastError: unknown = null;
-  const FALLBACK_MODEL = "gemini-3.5-flash-lite";
+  const FALLBACK_MODEL = (process.env["GEMINI_FALLBACK_MODEL"] || "gemini-3.5-flash-lite").trim();
 
   const jsonSchema = zodToJsonSchemaCustom(AuvoraReportSchema);
   if (jsonSchema.type !== "object" || !jsonSchema.properties || !jsonSchema.properties.summary) {
@@ -456,7 +452,7 @@ Please audit prediction alignment for the following decision:
 
   const maxAttempts = 3;
   let lastError: unknown = null;
-  const FALLBACK_MODEL = "gemini-3.5-flash-lite";
+  const FALLBACK_MODEL = (process.env["GEMINI_FALLBACK_MODEL"] || "gemini-3.5-flash-lite").trim();
   const jsonSchema = zodToJsonSchemaCustom(AuvoraReplaySchema);
 
   await reserveProviderRequest();
