@@ -176,7 +176,7 @@ export default async function DecisionDetailPage({ params, searchParams }: Decis
           <WaitingGameRunner decisionId={decision.id} />
         ) : !parsedReport ? (
           /* Empty State */
-          <div className="flex min-h-[320px] flex-col items-center justify-center rounded-xl border border-dashed border-zinc-800 bg-zinc-900/20 p-8 text-center space-y-5">
+          <div id="empty-state-container" className="flex min-h-[320px] flex-col items-center justify-center rounded-xl border border-dashed border-zinc-800 bg-zinc-900/20 p-8 text-center space-y-5">
             <div className="space-y-2 max-w-lg">
               <h3 className="text-xl font-bold text-white">Put this decision under the microscope.</h3>
               <p className="text-sm text-zinc-400 leading-relaxed">
