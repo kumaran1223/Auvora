@@ -2,6 +2,38 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
 export async function updateSession(request: NextRequest) {
+  const pathname = request.nextUrl.pathname;
+
+  const isWebhookOrCron =
+    pathname === "/api/webhooks/razorpay" ||
+    pathname.startsWith("/api/cron/");
+
+  if (isWebhookOrCron) {
+    return NextResponse.next({ request });
+  }
+
+  if (process.env["AUVORA_MAINTENANCE_MODE"] === "true") {
+    if (pathname === "/maintenance" || pathname === "/contact") {
+      return NextResponse.next({ request });
+    }
+    const isAllowedCustomerBillingApi =
+      pathname === "/api/billing/cancel-subscription" ||
+      pathname === "/api/billing/refund-request";
+
+    if (!isAllowedCustomerBillingApi) {
+      if (pathname.startsWith("/api/")) {
+        return NextResponse.json(
+          { error: "Service is temporarily unavailable for scheduled maintenance." },
+          { status: 503 }
+        );
+      }
+      const maintenanceUrl = request.nextUrl.clone();
+      maintenanceUrl.pathname = "/maintenance";
+      maintenanceUrl.search = "";
+      return NextResponse.redirect(maintenanceUrl);
+    }
+  }
+
   let supabaseResponse = NextResponse.next({
     request,
   });
@@ -47,7 +79,12 @@ export async function updateSession(request: NextRequest) {
     user = null;
   }
 
-  const pathname = request.nextUrl.pathname;
+  // 0. If OAuth provider/Supabase falls back to /?code=..., forward to /auth/callback
+  if (pathname === "/" && request.nextUrl.searchParams.has("code")) {
+    const callbackUrl = request.nextUrl.clone();
+    callbackUrl.pathname = "/auth/callback";
+    return NextResponse.redirect(callbackUrl);
+  }
 
   // 1. Protect /dashboard route: unauthenticated users redirect to /login
   if (!user && pathname.startsWith("/dashboard")) {
